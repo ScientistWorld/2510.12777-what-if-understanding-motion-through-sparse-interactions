@@ -21,7 +21,7 @@ class ArticulatedConfig:
     image_size: int = 64
     grid_size: int = 16
     max_parts: int = 3
-    flow_scale: float = 0.22
+    flow_scale: float = 0.20
 
 
 def _rng(seed: int) -> np.random.Generator:
@@ -46,16 +46,16 @@ def make_sample(seed: int, cfg: ArticulatedConfig = ArticulatedConfig()) -> dict
     part_id = np.zeros((h, w), dtype=np.int64) - 1
 
     n_parts = int(r.integers(2, cfg.max_parts + 1))
-    base_x = float(r.uniform(0.28, 0.42))
+    base_x = float(r.uniform(0.25, 0.36))
     base_y = float(r.uniform(0.38, 0.62))
     link_angle = float(r.uniform(-0.8, 0.8))
     colors = np.array([[0.85, -0.2, -0.2], [-0.1, 0.75, 0.2], [0.1, 0.25, 0.9]], dtype=np.float32)
     centers = []
     for i in range(n_parts):
-        cx = base_x + i * 0.18 * math.cos(link_angle) + float(r.normal(0, 0.015))
-        cy = base_y + i * 0.18 * math.sin(link_angle) + float(r.normal(0, 0.015))
+        cx = base_x + i * 0.15 * math.cos(link_angle) + float(r.normal(0, 0.012))
+        cy = base_y + i * 0.15 * math.sin(link_angle) + float(r.normal(0, 0.012))
         centers.append((cx, cy))
-        mask = _rect_mask(xs, ys, cx, cy, 0.20, 0.12, link_angle + float(r.normal(0, 0.08)))
+        mask = _rect_mask(xs, ys, cx, cy, 0.30, 0.20, link_angle + float(r.normal(0, 0.08)))
         image[:, mask] = colors[i % len(colors), :, None]
         part_id[mask] = i
 
@@ -96,6 +96,7 @@ def make_sample(seed: int, cfg: ArticulatedConfig = ArticulatedConfig()) -> dict
         "query_pos": torch.from_numpy(query_pos),
         "query_flow": torch.from_numpy(query_flow),
         "moving_mask": torch.from_numpy(moving_query),
+        "query_weight": torch.from_numpy((1.0 + 8.0 * moving_query).astype(np.float32)),
         "mode": torch.tensor(mode, dtype=torch.long),
     }
 

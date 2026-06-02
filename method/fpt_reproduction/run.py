@@ -55,7 +55,9 @@ def main():
             batch = next(train_iter)
         batch = {k: v.to(device) if torch.is_tensor(v) else v for k, v in batch.items()}
         dist = model(batch["image"], batch["poke_pos"], batch["poke_flow"], batch["query_pos"])
-        loss = -dist.log_prob(batch["query_flow"].double()).mean()
+        nll = -dist.log_prob(batch["query_flow"].double()).float()
+        weight = batch.get("query_weight", torch.ones_like(nll)).float()
+        loss = (nll * weight).sum() / weight.sum().clamp_min(1.0)
         opt.zero_grad(set_to_none=True)
         loss.backward()
         torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
@@ -75,8 +77,7 @@ def main():
             dist = model(batch["image"], batch["poke_pos"], batch["poke_flow"], batch["query_pos"])
             mean = mean_from_dist(dist)
             std = std_from_dist(dist)
-            # Distributional segmentation score: conditional uncertainty plus predicted motion magnitude.
-            seg_score = std + mean.norm(dim=-1)
+            seg_score = mean.norm(dim=-1)
             preds.append({
                 "pred_flow": mean.cpu(),
                 "pred_std": std.cpu(),

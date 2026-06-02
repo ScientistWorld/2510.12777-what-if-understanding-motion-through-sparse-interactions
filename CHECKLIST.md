@@ -34,7 +34,7 @@
 - [x] Released model checkpoint downloaded and excluded from git
 
 ## Milestones
-- [ ] `method_runs`
+- [x] `method_runs`
 - [ ] `core_claim`
 - [ ] `core_claim_plus`
 - [ ] `secondary_claims`

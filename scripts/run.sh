@@ -14,6 +14,6 @@ set -e
 cd /home/user
 
 rm -f scoring/scores.json
-bash scripts/baseline.sh --eval-n 256 --batch-size 128
-bash scripts/method.sh --steps 600 --batch-size 64 --train-n 12000 --eval-n 256
+bash scripts/baseline.sh --eval-n 512 --batch-size 128
+bash scripts/method.sh --steps 2500 --batch-size 64 --train-n 30000 --eval-n 512
 python validate.py --compare
