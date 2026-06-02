@@ -17,5 +17,8 @@ set -e
 
 cd /home/user
 
-python baseline/nearest_poke.py "$@"
-bash scripts/evaluate.sh outputs/baseline_nearest nearest_poke
+OUTPUT_DIR="${OUTPUT_DIR:-outputs/baseline_nearest}"
+EXPERIMENT="${EXPERIMENT:-synthetic_articulated_core}"
+
+python baseline/nearest_poke.py --output-dir "$OUTPUT_DIR" "$@"
+bash scripts/evaluate.sh "$OUTPUT_DIR" nearest_poke "$EXPERIMENT"

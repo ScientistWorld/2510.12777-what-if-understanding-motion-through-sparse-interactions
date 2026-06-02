@@ -10,7 +10,7 @@ import sys
 import torch
 
 sys.path.append(str(Path(__file__).resolve().parents[1]))
-from data.articulated import loader
+from data.articulated import ArticulatedConfig, loader
 
 
 def main() -> None:
@@ -18,12 +18,15 @@ def main() -> None:
     parser.add_argument("--output-dir", default="outputs/baseline_nearest")
     parser.add_argument("--eval-n", type=int, default=512)
     parser.add_argument("--batch-size", type=int, default=128)
+    parser.add_argument("--eval-seed", type=int, default=9000)
+    parser.add_argument("--flow-scale", type=float, default=0.20)
     args = parser.parse_args()
 
     out = Path(args.output_dir)
     out.mkdir(parents=True, exist_ok=True)
     preds = []
-    for batch in loader(args.eval_n, args.batch_size, seed=9000, shuffle=False, num_workers=2):
+    cfg = ArticulatedConfig(flow_scale=args.flow_scale)
+    for batch in loader(args.eval_n, args.batch_size, seed=args.eval_seed, shuffle=False, num_workers=2, cfg=cfg):
         poke_pos = batch["poke_pos"]
         poke_flow = batch["poke_flow"]
         query_pos = batch["query_pos"]

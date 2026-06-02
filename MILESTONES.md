@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: method_runs**
+**Current: core_claim**
 
 ## Progress Log
 
@@ -14,6 +14,11 @@
 - Job `3ee95337-26f` completed with exit code 0.
 - The compact Flow Poke Transformer trained end-to-end, emitted full-covariance GMM prediction artifacts, and passed the reusable evaluator.
 - Mean EPE improved over the nearest-poke baseline, but moving-region and uncertainty metrics were weak, so `core_claim` is not yet reached.
+
+### [2026-06-03 00:12] - core_claim
+- Job `7bc6ba51-278` completed with exit code 0 on the rebalanced synthetic articulated benchmark.
+- Compact FPT beat the nearest-poke baseline on mean EPE, PCK, moving-region mIoU, static-region error, and uncertainty calibration.
+- The method preserved the paper's probabilistic constraint by emitting a 4-component GMM flow distribution.
 
 ## Stop Justification
 - Not stopped.

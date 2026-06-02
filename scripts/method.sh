@@ -10,5 +10,8 @@ set -e
 
 cd /home/user
 
-python method/fpt_reproduction/run.py "$@"
-bash scripts/evaluate.sh outputs/fpt_synthetic compact_fpt
+OUTPUT_DIR="${OUTPUT_DIR:-outputs/fpt_synthetic}"
+EXPERIMENT="${EXPERIMENT:-synthetic_articulated_core}"
+
+python method/fpt_reproduction/run.py --output-dir "$OUTPUT_DIR" "$@"
+bash scripts/evaluate.sh "$OUTPUT_DIR" compact_fpt "$EXPERIMENT"

@@ -9,7 +9,7 @@ import torch
 import torch.nn.functional as F
 
 sys.path.append(str(Path(__file__).resolve().parents[2]))
-from data.articulated import loader
+from data.articulated import ArticulatedConfig, loader
 from method.fpt_reproduction.model import CompactFPT
 
 
@@ -36,22 +36,26 @@ def main():
     ap.add_argument("--batch-size", type=int, default=64)
     ap.add_argument("--train-n", type=int, default=20000)
     ap.add_argument("--eval-n", type=int, default=512)
+    ap.add_argument("--train-seed", type=int, default=100)
+    ap.add_argument("--eval-seed", type=int, default=9000)
+    ap.add_argument("--flow-scale", type=float, default=0.20)
     args = ap.parse_args()
 
     out = Path(args.output_dir)
     out.mkdir(parents=True, exist_ok=True)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     torch.manual_seed(7)
+    cfg = ArticulatedConfig(flow_scale=args.flow_scale)
     model = CompactFPT().to(device)
     opt = torch.optim.AdamW(model.parameters(), lr=3e-4, weight_decay=1e-3)
-    train_iter = iter(loader(args.train_n, args.batch_size, seed=100, shuffle=True))
+    train_iter = iter(loader(args.train_n, args.batch_size, seed=args.train_seed, shuffle=True, cfg=cfg))
     last = {}
     model.train()
     for step in range(1, args.steps + 1):
         try:
             batch = next(train_iter)
         except StopIteration:
-            train_iter = iter(loader(args.train_n, args.batch_size, seed=100 + step, shuffle=True))
+            train_iter = iter(loader(args.train_n, args.batch_size, seed=args.train_seed + step, shuffle=True, cfg=cfg))
             batch = next(train_iter)
         batch = {k: v.to(device) if torch.is_tensor(v) else v for k, v in batch.items()}
         dist = model(batch["image"], batch["poke_pos"], batch["poke_flow"], batch["query_pos"])
@@ -72,7 +76,7 @@ def main():
     model.eval()
     preds = []
     with torch.no_grad():
-        for batch in loader(args.eval_n, args.batch_size, seed=9000, shuffle=False, num_workers=2):
+        for batch in loader(args.eval_n, args.batch_size, seed=args.eval_seed, shuffle=False, num_workers=2, cfg=cfg):
             batch = {k: v.to(device) if torch.is_tensor(v) else v for k, v in batch.items()}
             dist = model(batch["image"], batch["poke_pos"], batch["poke_flow"], batch["query_pos"])
             mean = mean_from_dist(dist)

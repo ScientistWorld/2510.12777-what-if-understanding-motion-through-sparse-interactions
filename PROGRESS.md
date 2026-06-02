@@ -8,6 +8,7 @@
 - Implemented a compact Flow Poke Transformer reproduction in `method/fpt_reproduction/`.
 - Implemented a method-agnostic procedural articulated-motion dataset in `data/`, a nearest-poke baseline in `baseline/`, and artifact-based evaluation in `eval/`.
 - First GPU smoke job completed successfully: the compact FPT trained for 600 steps, produced prediction artifacts, wrote `scoring/scores.json`, and passed `validate.py --compare`.
+- Second GPU job completed successfully on the rebalanced synthetic benchmark and supports the core claim.
 
 ## Results
 
@@ -15,17 +16,20 @@
 - Nearest-poke baseline on the initial synthetic benchmark: EPE 0.1570, moving EPE 0.0279, static EPE 0.1624, mIoU 0.0214.
 - Compact FPT on the initial synthetic benchmark: EPE 0.1192, moving EPE 0.1627, static EPE 0.1174, mIoU 0.0000, uncertainty correlation -0.1978.
 - Interpretation: the method improved mean EPE but did so largely by reducing static-background error. This is not enough for `core_claim`.
+- Job `7bc6ba51-278` reached `core_claim` on the rebalanced benchmark.
+- Nearest-poke baseline: EPE 0.1426, PCK@0.05 0.0482, mIoU 0.0399, static EPE 0.1513, uncertainty correlation 0.0000.
+- Compact FPT: EPE 0.0345, PCK@0.05 0.9472, mIoU 0.5494, static EPE 0.0343, uncertainty correlation 0.3310, with 4 GMM components.
 
 ## Remaining
 
-- Run the rebalanced synthetic benchmark with larger moving regions and weighted query NLL.
-- If the first job supports the core claim, expand to additional settings or use the released checkpoint on real examples where feasible.
+- Run the new `synthetic_articulated_large_motion` setting to test `core_claim_plus`.
+- If that succeeds, decide whether to stop at a usable gym or expand toward additional paper results.
 
 ## Issues
 
 - The paper's full DAM/TalkingHead evaluation data are not packaged with the paper release.
 - The official model release depends on external DINO loading for direct use; compute jobs cannot access internet, so the first reproducible run uses a compact local implementation of the same computational method.
-- The initial synthetic generator produced too few moving grid points, making average EPE mostly a static-background metric. The generator and loss have been rebalanced for the next job.
+- The initial synthetic generator produced too few moving grid points, making average EPE mostly a static-background metric. The generator and loss were rebalanced, which fixed the core benchmark.
 
 ## Deviations from Paper
 

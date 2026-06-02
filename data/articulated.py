@@ -114,6 +114,13 @@ class ArticulatedDataset(torch.utils.data.Dataset):
         return make_sample(self.seed + idx, self.cfg)
 
 
-def loader(n: int, batch_size: int, seed: int, shuffle: bool = True, num_workers: int = 2) -> Iterator[dict[str, torch.Tensor]]:
-    ds = ArticulatedDataset(n=n, seed=seed)
+def loader(
+    n: int,
+    batch_size: int,
+    seed: int,
+    shuffle: bool = True,
+    num_workers: int = 2,
+    cfg: ArticulatedConfig = ArticulatedConfig(),
+) -> Iterator[dict[str, torch.Tensor]]:
+    ds = ArticulatedDataset(n=n, seed=seed, cfg=cfg)
     return torch.utils.data.DataLoader(ds, batch_size=batch_size, shuffle=shuffle, num_workers=num_workers)
