@@ -3,15 +3,15 @@
     "synthetic_articulated_core": {
       "results": {
         "compact_fpt": {
-          "epe": 0.034509677439928055,
+          "epe": 0.02076639235019684,
           "gmm_components": 4.0,
-          "miou": 0.5493840575218201,
-          "moving_epe": 0.036737218499183655,
-          "pck_0.05": 0.9472122192382812,
-          "pred_motion_mean": 0.03954926133155823,
-          "static_epe": 0.034335508942604065,
+          "miou": 0.5348904132843018,
+          "moving_epe": 0.0229515228420496,
+          "pck_0.05": 0.9440155029296875,
+          "pred_motion_mean": 0.027213625609874725,
+          "static_epe": 0.020595543086528778,
           "target_motion_mean": 0.008641794323921204,
-          "uncertainty_corr": 0.33099873847004463,
+          "uncertainty_corr": 0.3485261401806744,
           "uses_gmm": 1.0
         },
         "nearest_poke": {
@@ -23,6 +23,34 @@
           "pred_motion_mean": 0.15123994648456573,
           "static_epe": 0.15125137567520142,
           "target_motion_mean": 0.008641794323921204,
+          "uncertainty_corr": 0.0,
+          "uses_gmm": 0.0
+        }
+      }
+    },
+    "synthetic_articulated_large_motion": {
+      "results": {
+        "compact_fpt": {
+          "epe": 0.042126525193452835,
+          "gmm_components": 4.0,
+          "miou": 0.47751596570014954,
+          "moving_epe": 0.03705674037337303,
+          "pck_0.05": 0.9209365844726562,
+          "pred_motion_mean": 0.050703004002571106,
+          "static_epe": 0.04248949512839317,
+          "target_motion_mean": 0.01098635420203209,
+          "uncertainty_corr": -0.08840822862768251,
+          "uses_gmm": 1.0
+        },
+        "nearest_poke": {
+          "epe": 0.1909077763557434,
+          "gmm_components": 0.0,
+          "miou": 0.03992462158203125,
+          "moving_epe": 0.04261007159948349,
+          "pck_0.05": 0.03951263427734375,
+          "pred_motion_mean": 0.20247989892959595,
+          "static_epe": 0.2025027871131897,
+          "target_motion_mean": 0.011572109535336494,
           "uncertainty_corr": 0.0,
           "uses_gmm": 0.0
         }
