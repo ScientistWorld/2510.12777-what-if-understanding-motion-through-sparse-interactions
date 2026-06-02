@@ -2,20 +2,13 @@
 
 **Current: none**
 
-<!-- Milestone levels (update "Current" above as you progress):
-  none             — just started, no meaningful progress yet
-  method_runs      — the paper's method executes end-to-end without errors
-  core_claim       — minimum experiment supports the paper's central claim
-  core_claim_plus  — core claim reproduced on additional settings
-  secondary_claims — secondary results or contributions reproduced
-  majority         — more than half of reported results reproduced
-  near_complete    — most results reproduced, only minor gaps remain
-  full             — all reported results reproduced
--->
-
 ## Progress Log
 
-<!-- Write your progress here -->
+### [2026-06-02 23:40] - none
+- Read the paper and identified the sparse-interaction motion prediction task, metrics, and core Flow Poke Transformer algorithm.
+- Cloned the official code release and downloaded the released open-set checkpoint.
+- Implemented a compact reproduction model, procedural articulated-motion benchmark, nearest-poke baseline, evaluator, and runnable scripts.
+- Prepared the first GPU job to test whether the method runs end-to-end and improves over the baseline.
 
 ## Stop Justification
-- Completed at milestone `none`.
+- Not stopped.

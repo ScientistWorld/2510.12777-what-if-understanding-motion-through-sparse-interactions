@@ -1,0 +1,94 @@
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+import sys
+
+import torch
+import torch.nn.functional as F
+
+sys.path.append(str(Path(__file__).resolve().parents[2]))
+from data.articulated import loader
+from method.fpt_reproduction.model import CompactFPT
+
+
+def mean_from_dist(dist):
+    probs = dist.mixture_distribution.probs
+    loc = dist.component_distribution.loc
+    return (probs[..., None] * loc).sum(dim=-2).float()
+
+
+def std_from_dist(dist):
+    probs = dist.mixture_distribution.probs
+    loc = dist.component_distribution.loc
+    cov = dist.component_distribution.covariance_matrix
+    mean = (probs[..., None] * loc).sum(dim=-2)
+    second = (probs[..., None, None] * (cov + loc[..., :, None] * loc[..., None, :])).sum(dim=-3)
+    var = torch.diagonal(second - mean[..., :, None] * mean[..., None, :], dim1=-2, dim2=-1).clamp_min(1e-8).sum(dim=-1)
+    return torch.sqrt(var).float()
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--output-dir", default="outputs/fpt_synthetic")
+    ap.add_argument("--steps", type=int, default=1200)
+    ap.add_argument("--batch-size", type=int, default=64)
+    ap.add_argument("--train-n", type=int, default=20000)
+    ap.add_argument("--eval-n", type=int, default=512)
+    args = ap.parse_args()
+
+    out = Path(args.output_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    torch.manual_seed(7)
+    model = CompactFPT().to(device)
+    opt = torch.optim.AdamW(model.parameters(), lr=3e-4, weight_decay=1e-3)
+    train_iter = iter(loader(args.train_n, args.batch_size, seed=100, shuffle=True))
+    last = {}
+    model.train()
+    for step in range(1, args.steps + 1):
+        try:
+            batch = next(train_iter)
+        except StopIteration:
+            train_iter = iter(loader(args.train_n, args.batch_size, seed=100 + step, shuffle=True))
+            batch = next(train_iter)
+        batch = {k: v.to(device) if torch.is_tensor(v) else v for k, v in batch.items()}
+        dist = model(batch["image"], batch["poke_pos"], batch["poke_flow"], batch["query_pos"])
+        loss = -dist.log_prob(batch["query_flow"].double()).mean()
+        opt.zero_grad(set_to_none=True)
+        loss.backward()
+        torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+        opt.step()
+        if step % 100 == 0:
+            pred = mean_from_dist(dist)
+            epe = (pred - batch["query_flow"]).norm(dim=-1).mean()
+            last = {"step": step, "loss": float(loss.detach().cpu()), "train_epe": float(epe.detach().cpu())}
+            print(json.dumps(last), flush=True)
+
+    torch.save({"model": model.state_dict(), "config": vars(args), "last": last}, out / "checkpoint.pt")
+    model.eval()
+    preds = []
+    with torch.no_grad():
+        for batch in loader(args.eval_n, args.batch_size, seed=9000, shuffle=False, num_workers=2):
+            batch = {k: v.to(device) if torch.is_tensor(v) else v for k, v in batch.items()}
+            dist = model(batch["image"], batch["poke_pos"], batch["poke_flow"], batch["query_pos"])
+            mean = mean_from_dist(dist)
+            std = std_from_dist(dist)
+            # Distributional segmentation score: conditional uncertainty plus predicted motion magnitude.
+            seg_score = std + mean.norm(dim=-1)
+            preds.append({
+                "pred_flow": mean.cpu(),
+                "pred_std": std.cpu(),
+                "seg_score": seg_score.cpu(),
+                "target_flow": batch["query_flow"].cpu(),
+                "moving_mask": batch["moving_mask"].cpu(),
+            })
+    artifact = {k: torch.cat([p[k] for p in preds], dim=0) for k in preds[0]}
+    torch.save(artifact, out / "predictions.pt")
+    with open(out / "method_metadata.json", "w") as f:
+        json.dump({"method": "compact_flow_poke_transformer", "uses_gmm": True, "components": model.components}, f, indent=2)
+
+
+if __name__ == "__main__":
+    main()

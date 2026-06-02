@@ -13,8 +13,7 @@ set -e
 
 cd /home/user
 
-# Example: train a model
-python method/train.py --epochs 10 --lr 0.001
-
-# Example: evaluate
-bash scripts/evaluate.sh checkpoints/best.pt
+rm -f scoring/scores.json
+bash scripts/baseline.sh --eval-n 256 --batch-size 128
+bash scripts/method.sh --steps 600 --batch-size 64 --train-n 12000 --eval-n 256
+python validate.py --compare

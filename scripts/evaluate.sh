@@ -26,5 +26,12 @@ cd /home/user
 
 mkdir -p scoring
 
-# TODO: implement evaluation using code in eval/
-# Must write scoring/scores.json at the end
+RUN_DIR="${1:-outputs/fpt_synthetic}"
+METHOD_NAME="${2:-compact_fpt}"
+EXPERIMENT="${3:-synthetic_articulated_core}"
+
+python eval/evaluate_articulated.py \
+  --run-dir "$RUN_DIR" \
+  --method-name "$METHOD_NAME" \
+  --experiment "$EXPERIMENT" \
+  --scores scoring/scores.json

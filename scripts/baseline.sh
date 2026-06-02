@@ -17,4 +17,5 @@ set -e
 
 cd /home/user
 
-# TODO: run baseline
+python baseline/nearest_poke.py "$@"
+bash scripts/evaluate.sh outputs/baseline_nearest nearest_poke

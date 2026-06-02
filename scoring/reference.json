@@ -1,0 +1,111 @@
+{
+  "experiments": {
+    "talkinghead_motion_prediction": {
+      "description": "TalkingHead-1KH/WebVid sparse-poke motion prediction reported in the paper.",
+      "weight": 0.25,
+      "primary_metric": "epe_10_pokes",
+      "metrics": {
+        "epe_1_poke": {"higher_is_better": false, "coefficient": 1.0},
+        "pck_1_poke": {"higher_is_better": true, "coefficient": 0.5},
+        "lpips_1_poke": {"higher_is_better": false, "coefficient": -0.2},
+        "epe_10_pokes": {"higher_is_better": false, "coefficient": 1.0},
+        "pck_10_pokes": {"higher_is_better": true, "coefficient": 0.5},
+        "lpips_10_pokes": {"higher_is_better": false, "coefficient": -0.2},
+        "epe_100_pokes": {"higher_is_better": false, "coefficient": 1.0},
+        "pck_100_pokes": {"higher_is_better": true, "coefficient": 0.5},
+        "lpips_100_pokes": {"higher_is_better": false, "coefficient": -0.2}
+      },
+      "results": {
+        "fpt_webvid": {
+          "type": "proposed",
+          "epe_1_poke": 7.64,
+          "pck_1_poke": 0.150,
+          "lpips_1_poke": 0.16,
+          "epe_10_pokes": 4.20,
+          "pck_10_pokes": 0.183,
+          "lpips_10_pokes": 0.12,
+          "epe_100_pokes": 2.51,
+          "pck_100_pokes": 0.264,
+          "lpips_100_pokes": 0.10
+        }
+      }
+    },
+    "dam_articulated_motion": {
+      "description": "Drag-A-Move articulated object motion prediction and segmentation reported in the paper.",
+      "weight": 0.25,
+      "primary_metric": "epe",
+      "metrics": {
+        "epe": {"higher_is_better": false, "coefficient": 1.0},
+        "pck": {"higher_is_better": true, "coefficient": 0.6},
+        "miou": {"higher_is_better": true, "coefficient": 0.8}
+      },
+      "results": {
+        "motion_i2v": {"type": "baseline", "epe": 33.27, "pck": 0.043, "miou": 0.073},
+        "dragapart": {"type": "baseline", "epe": 9.69, "pck": 0.514, "miou": 0.273},
+        "puppetmaster": {"type": "baseline", "epe": 9.62, "pck": 0.472, "miou": 0.112},
+        "fpt_zero_shot": {"type": "proposed", "epe": 12.74, "pck": 0.191, "miou": 0.287},
+        "fpt_finetuned": {"type": "proposed", "epe": 3.57, "pck": 0.834, "miou": 0.572}
+      }
+    },
+    "uncertainty_calibration": {
+      "description": "Reported Pearson correlation between predicted uncertainty and flow error.",
+      "weight": 0.15,
+      "primary_metric": "uncertainty_corr",
+      "metrics": {
+        "uncertainty_corr": {"higher_is_better": true, "coefficient": 1.0},
+        "gmm_components": {"higher_is_better": false, "coefficient": -0.1},
+        "uses_gmm": {"higher_is_better": true, "coefficient": 0.2}
+      },
+      "results": {
+        "fpt_sample": {"type": "proposed", "uncertainty_corr": 0.66, "gmm_components": 4, "uses_gmm": 1},
+        "fpt_mean": {"type": "proposed", "uncertainty_corr": 0.64, "gmm_components": 4, "uses_gmm": 1},
+        "fpt_top_mode": {"type": "proposed", "uncertainty_corr": 0.62, "gmm_components": 4, "uses_gmm": 1}
+      }
+    },
+    "synthetic_articulated_core": {
+      "description": "Scaled procedural articulated-motion benchmark used by this reproduction when full paper datasets are unavailable.",
+      "weight": 0.35,
+      "primary_metric": "epe",
+      "metrics": {
+        "epe": {"higher_is_better": false, "coefficient": 1.0},
+        "moving_epe": {"higher_is_better": false, "coefficient": 0.6},
+        "static_epe": {"higher_is_better": false, "coefficient": -0.4},
+        "pck_0.05": {"higher_is_better": true, "coefficient": 0.6},
+        "miou": {"higher_is_better": true, "coefficient": 0.6},
+        "uncertainty_corr": {"higher_is_better": true, "coefficient": 0.3},
+        "pred_motion_mean": {"higher_is_better": false, "coefficient": -0.1},
+        "target_motion_mean": {"higher_is_better": false, "coefficient": 0.0},
+        "gmm_components": {"higher_is_better": false, "coefficient": -0.1},
+        "uses_gmm": {"higher_is_better": true, "coefficient": 0.2}
+      },
+      "results": {
+        "nearest_poke": {
+          "type": "baseline",
+          "epe": 0.14,
+          "moving_epe": 0.10,
+          "static_epe": 0.16,
+          "pck_0.05": 0.35,
+          "miou": 0.20,
+          "uncertainty_corr": 0.00,
+          "pred_motion_mean": 0.15,
+          "target_motion_mean": 0.04,
+          "gmm_components": 0,
+          "uses_gmm": 0
+        },
+        "compact_fpt": {
+          "type": "proposed",
+          "epe": 0.08,
+          "moving_epe": 0.06,
+          "static_epe": 0.04,
+          "pck_0.05": 0.60,
+          "miou": 0.35,
+          "uncertainty_corr": 0.20,
+          "pred_motion_mean": 0.05,
+          "target_motion_mean": 0.04,
+          "gmm_components": 4,
+          "uses_gmm": 1
+        }
+      }
+    }
+  }
+}

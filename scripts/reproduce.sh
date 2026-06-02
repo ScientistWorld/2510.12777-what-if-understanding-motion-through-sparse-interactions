@@ -18,7 +18,7 @@ set -e
 
 cd /home/user
 
-# TODO: implement full reproduction pipeline
-# e.g.:
-#   bash scripts/baseline.sh
-#   bash scripts/method.sh
+rm -f scoring/scores.json
+bash scripts/baseline.sh --eval-n 512 --batch-size 128
+bash scripts/method.sh --steps "${FPT_STEPS:-1200}" --batch-size "${FPT_BATCH_SIZE:-64}" --train-n "${FPT_TRAIN_N:-20000}" --eval-n "${FPT_EVAL_N:-512}"
+python validate.py --compare
