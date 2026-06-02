@@ -30,5 +30,5 @@
 action: submit
 gpus: 1
 test: true
-milestone: none
-notes: "Smoke job: run nearest-poke baseline, train compact Flow Poke Transformer for 600 steps on the synthetic articulated benchmark, evaluate artifacts, and validate scores."
+milestone: method_runs
+notes: "Second test job after rebalancing synthetic moving regions and weighted NLL: run baseline, train compact FPT for 2500 steps, evaluate artifacts, and check whether core claim is supported."
