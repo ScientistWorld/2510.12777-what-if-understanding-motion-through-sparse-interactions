@@ -100,12 +100,42 @@ Methods write prediction artifacts containing `pred_flow`, `pred_std`, `seg_scor
 
 </details>
 
+### Iteration 2: gpt-5.5
+- **Milestone**: `method_runs` | **Status**: error
+- **Working time**: 0m | **GPU**: 0.0h
+- **Jobs**: 3 total (3 completed, 0 failed)
+
+### Iteration 1: gpt-5.5
+- **Milestone**: `none` | **Status**: error
+- **Working time**: 0m | **GPU**: 0.0h
+- **Jobs**: 3 total (3 completed, 0 failed)
+
+### Iteration 1: gpt-5.5
+- **Milestone**: `none` | **Status**: error
+- **Working time**: 0m | **GPU**: 0.0h
+- **Jobs**: 3 total (3 completed, 0 failed)
+
+### Iteration 1: gpt-5.5
+- **Milestone**: `none` | **Status**: error
+- **Working time**: 30m | **GPU**: 0.0h
+- **Jobs**: 3 total (3 completed, 0 failed)
+
+### Iteration 1: gpt-5.5
+- **Milestone**: `none` | **Status**: error
+- **Working time**: 30m | **GPU**: 0.0h
+- **Jobs**: 3 total (3 completed, 0 failed)
+
+### Iteration 1: gpt-5.5
+- **Milestone**: `none` | **Status**: error
+- **Working time**: 30m | **GPU**: 0.0h
+- **Jobs**: 3 total (3 completed, 0 failed)
+
 
 ---
 
 # Reproduction Milestones
 
-**Current: method_runs**
+**Current: core_claim**
 
 ## Stop Justification
-- Completed at milestone `method_runs`.
+- Completed at milestone `none`.
