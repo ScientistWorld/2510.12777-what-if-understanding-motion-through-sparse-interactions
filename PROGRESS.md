@@ -12,6 +12,7 @@
 - Second GPU job completed successfully on the rebalanced synthetic benchmark and supports the core claim.
 - Updated the method artifact generation to use a distribution-change segmentation score: the trained FPT is evaluated once with the poke and once without pokes, then the per-query score estimates the KL divergence between the conditional and unconditional GMMs. This matches the paper's moving-part segmentation principle more closely than thresholding predicted flow magnitude.
 - Job `88ad4d6c-059` completed successfully with the current KL-segmentation code path on both the core and large-motion synthetic settings. The run wrote fresh artifacts, updated `scoring/scores.json`, and passed `python validate.py --compare`.
+- Continuation audit confirmed the implementation/evaluation separation is intact. One documentation issue was found: `scoring/reference.json` includes local synthetic benchmark target values because the provided `validate.py` rejects scored experiments that are absent from `reference.json`. Those synthetic entries are now explicitly labeled as non-paper targets in their descriptions; the paper-reported entries remain the TalkingHead, DAM, and uncertainty-calibration experiments.
 
 ## Results
 
@@ -43,3 +44,4 @@
 
 - **Evaluation data:** the paper evaluates on TalkingHead-1KH/WebVid and Drag-A-Move. This reproduction first uses a tracked procedural articulated-motion benchmark because the full evaluation datasets are not bundled and would require additional acquisition/preprocessing. The substitute preserves the sparse-interaction motion-prediction task and includes non-trivial static, moving, and ambiguous articulated cases. After the first job, the moving regions were enlarged to avoid a trivial mostly-static benchmark.
 - **Scale:** the reproduction model is smaller than the paper's open-set model to fit a quick first GPU job. The core computation is preserved: sparse poke/query tokens, image conditioning, query-causal attention, and full-covariance GMM flow prediction.
+- **Reference file compatibility:** the protocol prefers `reference.json` to contain only paper-reported numbers. The local validator in this workspace requires every scored experiment to also appear in `reference.json`, so the synthetic benchmark target entries remain there and are labeled as local, non-paper targets.

@@ -13,14 +13,10 @@ set -e
 
 cd /home/user
 
-rm -f scoring/scores.json
-OUTPUT_DIR=outputs/baseline_nearest EXPERIMENT=synthetic_articulated_core \
-  bash scripts/baseline.sh --eval-n 512 --batch-size 128 --flow-scale 0.20
-OUTPUT_DIR=outputs/fpt_synthetic EXPERIMENT=synthetic_articulated_core \
-  bash scripts/method.sh --steps 2500 --batch-size 64 --train-n 30000 --eval-n 512 --flow-scale 0.20
-
-OUTPUT_DIR=outputs/baseline_large_motion EXPERIMENT=synthetic_articulated_large_motion \
-  bash scripts/baseline.sh --eval-n 512 --batch-size 128 --flow-scale 0.30
-OUTPUT_DIR=outputs/fpt_large_motion EXPERIMENT=synthetic_articulated_large_motion \
-  bash scripts/method.sh --steps 2500 --batch-size 64 --train-n 30000 --eval-n 512 --flow-scale 0.30 --train-seed 500 --eval-seed 9500
+# Continuation audit job: verify that the artifact-based evaluator runs
+# standalone inside the managed container, without retraining the method.
+bash scripts/evaluate.sh outputs/baseline_nearest nearest_poke synthetic_articulated_core
+bash scripts/evaluate.sh outputs/fpt_synthetic compact_fpt synthetic_articulated_core
+bash scripts/evaluate.sh outputs/baseline_large_motion nearest_poke synthetic_articulated_large_motion
+bash scripts/evaluate.sh outputs/fpt_large_motion compact_fpt synthetic_articulated_large_motion
 python validate.py --compare

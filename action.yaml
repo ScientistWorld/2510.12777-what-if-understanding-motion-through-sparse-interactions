@@ -1,8 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: done
-gpus: 1
-test: false
-milestone: secondary_claims
-notes: "Compact Flow Poke Transformer reproduction is packaged and validated. Current results reproduce the core sparse-poke motion prediction claim and secondary segmentation/uncertainty-style evaluations on two procedural articulated-motion settings; validate.py --compare passes."
+action: submit
+gpus: 0
+test: true
+milestone: core_claim_plus
+notes: "CPU audit job: run scripts/evaluate.sh standalone inside the managed container on existing baseline/FPT artifacts for both synthetic settings, then run validate.py --compare. This verifies the evaluator path after documenting the local synthetic reference-target caveat."

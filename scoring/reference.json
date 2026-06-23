@@ -63,7 +63,7 @@
       }
     },
     "synthetic_articulated_core": {
-      "description": "Scaled procedural articulated-motion benchmark used by this reproduction when full paper datasets are unavailable.",
+      "description": "Local scaled procedural articulated-motion benchmark target used by this reproduction when full paper datasets are unavailable; these are not paper-reported numbers.",
       "weight": 0.30,
       "primary_metric": "epe",
       "metrics": {
@@ -108,7 +108,7 @@
       }
     },
     "synthetic_articulated_large_motion": {
-      "description": "Scaled procedural articulated-motion benchmark with larger poke magnitudes for core-claim-plus coverage.",
+      "description": "Local scaled procedural articulated-motion benchmark target with larger poke magnitudes for core-claim-plus coverage; these are not paper-reported numbers.",
       "weight": 0.15,
       "primary_metric": "epe",
       "metrics": {
