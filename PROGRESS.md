@@ -13,6 +13,7 @@
 - Updated the method artifact generation to use a distribution-change segmentation score: the trained FPT is evaluated once with the poke and once without pokes, then the per-query score estimates the KL divergence between the conditional and unconditional GMMs. This matches the paper's moving-part segmentation principle more closely than thresholding predicted flow magnitude.
 - Job `88ad4d6c-059` completed successfully with the current KL-segmentation code path on both the core and large-motion synthetic settings. The run wrote fresh artifacts, updated `scoring/scores.json`, and passed `python validate.py --compare`.
 - Continuation audit confirmed the implementation/evaluation separation is intact. One documentation issue was found: `scoring/reference.json` includes local synthetic benchmark target values because the provided `validate.py` rejects scored experiments that are absent from `reference.json`. Those synthetic entries are now explicitly labeled as non-paper targets in their descriptions; the paper-reported entries remain the TalkingHead, DAM, and uncertainty-calibration experiments.
+- CPU audit job `106780c3-321` completed successfully in the managed container. It ran `scripts/evaluate.sh` standalone on existing nearest-poke and compact-FPT artifacts for both synthetic settings, then passed `python validate.py --compare`.
 
 ## Results
 
@@ -26,6 +27,7 @@
 - Job `88ad4d6c-059` regenerated current-code results and reached `secondary_claims`.
 - `synthetic_articulated_core`: nearest-poke EPE 0.1426, PCK@0.05 0.0482, mIoU 0.0399; compact FPT EPE 0.0246, PCK@0.05 0.9394, mIoU 0.4755, uncertainty correlation 0.0766, with 4 GMM components.
 - `synthetic_articulated_large_motion`: nearest-poke EPE 0.1909, PCK@0.05 0.0395, mIoU 0.0399; compact FPT EPE 0.0310, PCK@0.05 0.9157, mIoU 0.4740, uncertainty correlation 0.5515, with 4 GMM components.
+- Job `106780c3-321` independently re-evaluated those artifacts through `scripts/evaluate.sh`; the metrics remained unchanged and validation passed.
 
 ## Remaining
 

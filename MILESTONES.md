@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: core_claim_plus**
+**Current: secondary_claims**
 
 ## Progress Log
 
@@ -15,5 +15,11 @@
 - Found and documented that synthetic benchmark targets in `reference.json` are local non-paper targets retained for compatibility with the provided validator.
 - Prepared a CPU test job to verify `scripts/evaluate.sh` standalone inside the managed container using existing artifacts.
 
+### [2026-06-23 03:34] - secondary_claims
+- CPU audit job `106780c3-321` completed successfully inside the managed container.
+- Verified `scripts/evaluate.sh` standalone on existing nearest-poke and compact-FPT artifacts for both synthetic settings.
+- `validate.py --compare` passed after the evaluator calls, confirming artifact-based scoring and import separation.
+- Restored `secondary_claims`: the compact FPT supports sparse-poke motion prediction on the core setting, extends to a larger-motion setting, and evaluates secondary segmentation/uncertainty-style metrics.
+
 ## Stop Justification
-- Pending continuation audit job before restoring `secondary_claims`.
+- Completed continuation audit and restored milestone `secondary_claims`.
