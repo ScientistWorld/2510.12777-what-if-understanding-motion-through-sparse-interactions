@@ -1,5 +1,5 @@
-action: done
-gpus: 0
+action: submit
+gpus: 1
 milestone: core_claim_plus
 test: false
-notes: "Final verification passed for a scaled procedural sparse-interaction motion gym; milestone remains core_claim_plus."
+notes: "Regenerate synthetic artifacts and scores after adding the paper-style nested multi-poke/query-causal training objective."

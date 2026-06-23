@@ -38,5 +38,11 @@
 - Final verification passed: scoring validation, URL checks, method/eval separation, and train/test artifact consistency are clean.
 - Tightened method-agnostic documentation so future methods emit predictions and metadata, while evaluation reconstructs held-out targets independently.
 
+### [2026-06-23 04:31] - core_claim_plus
+- Follow-up audit found the active method uses the upstream FPT computation, but the local training loop did not yet match the paper's nested multi-poke/query-causal teacher-forcing protocol.
+- Added a nested training forward path and runner-side context/query sampling while keeping inference and artifact evaluation unchanged.
+- Extended the root evaluator to emit the full synthetic metric set declared in `reference.json`, including segmentation AUC and mean-motion magnitude error.
+- Submitting a fresh GPU reproduction job to regenerate artifacts and scores with the higher-fidelity training objective; no new score is claimed until that job finishes.
+
 ## Stop Justification
-- Completed at milestone `core_claim_plus`.
+- Not stopped: a follow-up reproduction job is pending to validate the nested training update.

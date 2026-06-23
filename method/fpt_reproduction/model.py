@@ -215,6 +215,28 @@ class OfficialTinyFPT(nn.Module):
             )
         return mask
 
+    @staticmethod
+    def _nested_query_causal_mask(n_pokes: int, n_queries_per_context: int, device: torch.device) -> torch.Tensor:
+        """Paper training mask for nested poke contexts.
+
+        Token order is ``[pokes, query_group_0, query_group_1, ...]``. Poke
+        tokens attend causally to previous pokes. Query group 0 is
+        unconditional; query group i sees the first i poke tokens. Queries do
+        not attend to other queries, except for their own diagonal token.
+        """
+        n_queries = n_pokes * n_queries_per_context
+        length = n_pokes + n_queries
+        allowed = torch.zeros((length, length), dtype=torch.bool, device=device)
+        if n_pokes:
+            allowed[:n_pokes, :n_pokes] = torch.tril(torch.ones((n_pokes, n_pokes), dtype=torch.bool, device=device))
+        for group in range(n_pokes):
+            start = n_pokes + group * n_queries_per_context
+            end = start + n_queries_per_context
+            if group:
+                allowed[start:end, :group] = True
+            allowed[start:end, start:end] = torch.eye(n_queries_per_context, dtype=torch.bool, device=device)
+        return torch.zeros((1, 1, length, length), device=device).masked_fill(~allowed[None, None], float("-inf"))
+
     def forward(
         self,
         image: torch.Tensor,
@@ -238,4 +260,37 @@ class OfficialTinyFPT(nn.Module):
             dim=1,
         )
         mask = self._query_causal_mask(n_pokes, n_queries, image.device)
+        return self.inner(pos, flow, is_query, camera_static, mask, d_img)[:, n_pokes:]
+
+    def forward_nested_training(
+        self,
+        image: torch.Tensor,
+        poke_pos: torch.Tensor,
+        poke_flow: torch.Tensor,
+        query_pos: torch.Tensor,
+        camera_static: torch.Tensor | None = None,
+    ) -> MixtureSameFamily:
+        """Run the upstream FPT nested training protocol at reduced scale.
+
+        ``query_pos`` has shape ``[batch, n_pokes, n_queries, 2]`` and is
+        flattened after the poke tokens, matching the official training step.
+        The returned distribution corresponds only to the flattened queries.
+        """
+        if camera_static is None:
+            camera_static = torch.ones(image.shape[0], dtype=torch.bool, device=image.device)
+        d_img = self.inner.embed_image(image)
+        batch, n_pokes, flow_dim = poke_flow.shape
+        n_queries_per_context = query_pos.shape[2]
+        flat_query_pos = query_pos.flatten(1, 2)
+        flat_query_flow = poke_flow.new_zeros((batch, flat_query_pos.shape[1], flow_dim))
+        pos = torch.cat([poke_pos, flat_query_pos], dim=1)
+        flow = torch.cat([poke_flow, flat_query_flow], dim=1)
+        is_query = torch.cat(
+            [
+                torch.zeros((batch, n_pokes), dtype=torch.bool, device=image.device),
+                torch.ones((batch, flat_query_pos.shape[1]), dtype=torch.bool, device=image.device),
+            ],
+            dim=1,
+        )
+        mask = self._nested_query_causal_mask(n_pokes, n_queries_per_context, image.device)
         return self.inner(pos, flow, is_query, camera_static, mask, d_img)[:, n_pokes:]

@@ -13,12 +13,18 @@ set -e
 
 cd /home/user
 
-# Score the already-produced prediction artifacts on the visible train slice
-# and held-out test slice. The evaluators discover all method artifacts under
-# outputs/ and the test pass follows the train manifest, so no method is
-# hardcoded here.
-rm -f scoring/scores_train.json scoring/scores_test.json
+# Regenerate prediction artifacts with the active upstream-FPT wrapper and the
+# nested paper-style training objective, then refresh all score files.
+rm -rf outputs/baseline_nearest outputs/baseline_large_motion outputs/fpt_synthetic outputs/fpt_large_motion
+rm -f scoring/scores.json scoring/scores_train.json scoring/scores_test.json
 rm -f scoring/eval_train_runs.json scoring/eval_test_runs.json
+
+FPT_STEPS="${FPT_STEPS:-2000}" \
+FPT_BATCH_SIZE="${FPT_BATCH_SIZE:-48}" \
+FPT_TRAIN_N="${FPT_TRAIN_N:-30000}" \
+FPT_EVAL_N="${FPT_EVAL_N:-512}" \
+  bash scripts/reproduce.sh
 
 bash scripts/evaluate_train.sh
 bash scripts/evaluate_test.sh
+python validate.py --compare
