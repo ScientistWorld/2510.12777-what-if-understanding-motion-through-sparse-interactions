@@ -2,6 +2,8 @@
 
 ## What Works
 
+- Continuation audit: implementation and evaluation are structurally sound after the upstream-FPT rewrite. The active method imports the official `FlowPokeTransformer` and preserves the paper's sparse poke/query token path, RoPE transformer, adaptive conditioning, and full-covariance GMM likelihood. The evaluator is method-independent and regenerates labels from the fixed procedural benchmark seed.
+- Historical `outputs/` artifacts still report `compact_flow_poke_transformer`, so they should not be treated as evidence for the current stricter upstream-FPT path. `scripts/run.sh` now calls `scripts/reproduce.sh` to regenerate both local synthetic settings from the active code.
 - Current turn audit update: the previous compact implementation ran and produced strong synthetic scores, but it omitted several named FPT components from the paper. The active path has now been rewired to instantiate the upstream `FlowPokeTransformer` implementation from `method/flow-poke-transformer`, scaled down in width/depth and using a local patch image feature extractor in place of DINOv2 so compute jobs remain offline-safe.
 - The evaluator no longer reads `target_flow` or `moving_mask` from method artifacts. It reconstructs deterministic held-out labels from `data/articulated.py` using artifact metadata, which closes the main audit loophole in the gym.
 - Continuation audit: the existing implementation is a scaled but recognizable Flow Poke Transformer reproduction, not a generic surrogate. The code contains sparse poke/query tokenization, image-conditioned transformer processing, query-causal masking, full-covariance GMM outputs, and NLL training.
@@ -33,7 +35,7 @@
 
 ## Remaining
 
-- Run the newly staged upstream-FPT path in the managed GPU container. The milestone is reset to `none` until that path executes successfully and produces fresh scores.
+- Run the staged upstream-FPT path in the managed GPU container on both synthetic settings and compare against the nearest-poke baseline. This is required before restoring `secondary_claims`.
 - Higher milestones require reproducing the full paper-scale evaluations on TalkingHead/WebVid and Drag-A-Move rather than the tracked procedural substitute.
 - Direct use of the released checkpoint remains possible future work if all official preprocessing and backbone dependencies are packaged for offline compute nodes.
 
