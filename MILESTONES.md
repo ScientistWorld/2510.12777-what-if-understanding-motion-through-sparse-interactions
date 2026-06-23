@@ -44,5 +44,10 @@
 - Extended the root evaluator to emit the full synthetic metric set declared in `reference.json`, including segmentation AUC and mean-motion magnitude error.
 - Submitting a fresh GPU reproduction job to regenerate artifacts and scores with the higher-fidelity training objective; no new score is claimed until that job finishes.
 
+### [2026-06-23 04:41] - core_claim_plus
+- Final verification preserved the `core_claim_plus` milestone based on the successful upstream-FPT synthetic reproduction artifacts.
+- Tightened public scoring names from implementation-specific GMM fields to generic uncertainty-distribution fields, while keeping artifact compatibility with existing method metadata.
+- Revalidated the workspace with `python validate.py --compare`; method/eval separation, train/test consistency, URL portability, and score structure pass.
+
 ## Stop Justification
-- Not stopped: a follow-up reproduction job is pending to validate the nested training update.
+- Completed final verification at milestone `core_claim_plus`. The gym is ready as a scaled procedural sparse-interaction benchmark; higher milestones require full paper dataset reproduction.

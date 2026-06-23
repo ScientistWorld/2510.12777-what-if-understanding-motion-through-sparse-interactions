@@ -107,8 +107,8 @@ def evaluate(run_dir: Path) -> dict[str, float]:
     meta_path = run_dir / "method_metadata.json"
     if meta_path.exists():
         meta = json.loads(meta_path.read_text())
-        metrics["gmm_components"] = float(meta.get("components", 0))
-        metrics["uses_gmm"] = 1.0 if meta.get("uses_gmm") else 0.0
+        metrics["distribution_components"] = float(meta.get("components", 0))
+        metrics["uses_distribution"] = 1.0 if meta.get("uses_gmm") else 0.0
     return metrics
 
 

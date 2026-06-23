@@ -177,8 +177,8 @@ def evaluate(run_dir: Path) -> dict[str, float]:
     }
     metadata = _load_metadata(run_dir)
     if metadata:
-        metrics["gmm_components"] = float(metadata.get("components", 0))
-        metrics["uses_gmm"] = 1.0 if metadata.get("uses_gmm") else 0.0
+        metrics["distribution_components"] = float(metadata.get("components", 0))
+        metrics["uses_distribution"] = 1.0 if metadata.get("uses_gmm") else 0.0
     return metrics
 
 

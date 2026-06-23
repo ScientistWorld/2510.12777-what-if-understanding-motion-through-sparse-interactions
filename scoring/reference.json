@@ -2,7 +2,7 @@
   "experiments": {
     "talkinghead_motion_prediction": {
       "description": "TalkingHead-1KH/WebVid sparse-poke motion prediction reported in the paper.",
-      "weight": 0.20,
+      "weight": 0.2,
       "primary_metric": "epe_10_pokes",
       "metrics": {
         "epe_1_poke": {
@@ -55,20 +55,20 @@
         "fpt_webvid": {
           "type": "proposed",
           "epe_1_poke": 7.64,
-          "pck_1_poke": 0.150,
+          "pck_1_poke": 0.15,
           "lpips_1_poke": 0.16,
-          "epe_10_pokes": 4.20,
+          "epe_10_pokes": 4.2,
           "pck_10_pokes": 0.183,
           "lpips_10_pokes": 0.12,
           "epe_100_pokes": 2.51,
           "pck_100_pokes": 0.264,
-          "lpips_100_pokes": 0.10
+          "lpips_100_pokes": 0.1
         }
       }
     },
     "dam_articulated_motion": {
       "description": "Drag-A-Move articulated object motion prediction and segmentation reported in the paper.",
-      "weight": 0.20,
+      "weight": 0.2,
       "primary_metric": "epe",
       "metrics": {
         "epe": {
@@ -88,11 +88,36 @@
         }
       },
       "results": {
-        "motion_i2v": {"type": "baseline", "epe": 33.27, "pck": 0.043, "miou": 0.073},
-        "dragapart": {"type": "baseline", "epe": 9.69, "pck": 0.514, "miou": 0.273},
-        "puppetmaster": {"type": "baseline", "epe": 9.62, "pck": 0.472, "miou": 0.112},
-        "fpt_zero_shot": {"type": "proposed", "epe": 12.74, "pck": 0.191, "miou": 0.287},
-        "fpt_finetuned": {"type": "proposed", "epe": 3.57, "pck": 0.834, "miou": 0.572}
+        "motion_i2v": {
+          "type": "baseline",
+          "epe": 33.27,
+          "pck": 0.043,
+          "miou": 0.073
+        },
+        "dragapart": {
+          "type": "baseline",
+          "epe": 9.69,
+          "pck": 0.514,
+          "miou": 0.273
+        },
+        "puppetmaster": {
+          "type": "baseline",
+          "epe": 9.62,
+          "pck": 0.472,
+          "miou": 0.112
+        },
+        "fpt_zero_shot": {
+          "type": "proposed",
+          "epe": 12.74,
+          "pck": 0.191,
+          "miou": 0.287
+        },
+        "fpt_finetuned": {
+          "type": "proposed",
+          "epe": 3.57,
+          "pck": 0.834,
+          "miou": 0.572
+        }
       }
     },
     "uncertainty_calibration": {
@@ -105,26 +130,41 @@
           "coefficient": 1.0,
           "description": "Pearson correlation between predicted motion uncertainty and realized endpoint error."
         },
-        "gmm_components": {
+        "distribution_components": {
           "higher_is_better": false,
           "coefficient": -0.1,
-          "description": "Number of Gaussian mixture components used for explicit distributional prediction."
+          "description": "Number of components used for explicit distributional prediction."
         },
-        "uses_gmm": {
+        "uses_distribution": {
           "higher_is_better": true,
           "coefficient": 0.2,
-          "description": "Indicator that the method exposes an explicit Gaussian-mixture motion distribution."
+          "description": "Indicator that the submission exposes an explicit motion uncertainty distribution."
         }
       },
       "results": {
-        "fpt_sample": {"type": "proposed", "uncertainty_corr": 0.66, "gmm_components": 4, "uses_gmm": 1},
-        "fpt_mean": {"type": "proposed", "uncertainty_corr": 0.64, "gmm_components": 4, "uses_gmm": 1},
-        "fpt_top_mode": {"type": "proposed", "uncertainty_corr": 0.62, "gmm_components": 4, "uses_gmm": 1}
+        "fpt_sample": {
+          "type": "proposed",
+          "uncertainty_corr": 0.66,
+          "distribution_components": 4,
+          "uses_distribution": 1
+        },
+        "fpt_mean": {
+          "type": "proposed",
+          "uncertainty_corr": 0.64,
+          "distribution_components": 4,
+          "uses_distribution": 1
+        },
+        "fpt_top_mode": {
+          "type": "proposed",
+          "uncertainty_corr": 0.62,
+          "distribution_components": 4,
+          "uses_distribution": 1
+        }
       }
     },
     "synthetic_articulated_core": {
       "description": "Local scaled procedural articulated-motion benchmark target used by this reproduction when full paper datasets are unavailable; these are not paper-reported numbers.",
-      "weight": 0.30,
+      "weight": 0.3,
       "primary_metric": "epe",
       "metrics": {
         "epe": {
@@ -177,43 +217,43 @@
           "coefficient": -0.2,
           "description": "Absolute error between mean predicted and mean target motion magnitudes."
         },
-        "gmm_components": {
+        "distribution_components": {
           "higher_is_better": false,
           "coefficient": -0.1,
-          "description": "Number of Gaussian mixture components reported by the method."
+          "description": "Number of components reported for the submitted uncertainty distribution."
         },
-        "uses_gmm": {
+        "uses_distribution": {
           "higher_is_better": true,
           "coefficient": 0.2,
-          "description": "Indicator that the method reports an explicit Gaussian-mixture distribution."
+          "description": "Indicator that the submission reports an explicit motion uncertainty distribution."
         }
       },
       "results": {
         "nearest_poke": {
           "type": "baseline",
           "epe": 0.14,
-          "moving_epe": 0.10,
+          "moving_epe": 0.1,
           "static_epe": 0.16,
           "pck_0.05": 0.35,
-          "miou": 0.20,
-          "uncertainty_corr": 0.00,
+          "miou": 0.2,
+          "uncertainty_corr": 0.0,
           "pred_motion_mean": 0.15,
           "target_motion_mean": 0.04,
-          "gmm_components": 0,
-          "uses_gmm": 0
+          "distribution_components": 0,
+          "uses_distribution": 0
         },
         "compact_fpt": {
           "type": "proposed",
           "epe": 0.021,
           "moving_epe": 0.06,
           "static_epe": 0.04,
-          "pck_0.05": 0.60,
+          "pck_0.05": 0.6,
           "miou": 0.35,
-          "uncertainty_corr": 0.20,
+          "uncertainty_corr": 0.2,
           "pred_motion_mean": 0.05,
           "target_motion_mean": 0.04,
-          "gmm_components": 4,
-          "uses_gmm": 1
+          "distribution_components": 4,
+          "uses_distribution": 1
         }
       }
     },
@@ -272,15 +312,15 @@
           "coefficient": -0.2,
           "description": "Absolute error between mean predicted and mean target motion magnitudes under larger pokes."
         },
-        "gmm_components": {
+        "distribution_components": {
           "higher_is_better": false,
           "coefficient": -0.1,
-          "description": "Number of Gaussian mixture components reported by the method."
+          "description": "Number of components reported for the submitted uncertainty distribution."
         },
-        "uses_gmm": {
+        "uses_distribution": {
           "higher_is_better": true,
           "coefficient": 0.2,
-          "description": "Indicator that the method reports an explicit Gaussian-mixture distribution."
+          "description": "Indicator that the submission reports an explicit motion uncertainty distribution."
         }
       },
       "results": {
@@ -291,24 +331,24 @@
           "static_epe": 0.22,
           "pck_0.05": 0.25,
           "miou": 0.12,
-          "uncertainty_corr": 0.00,
+          "uncertainty_corr": 0.0,
           "pred_motion_mean": 0.23,
           "target_motion_mean": 0.02,
-          "gmm_components": 0,
-          "uses_gmm": 0
+          "distribution_components": 0,
+          "uses_distribution": 0
         },
         "compact_fpt": {
           "type": "proposed",
           "epe": 0.03,
           "moving_epe": 0.06,
           "static_epe": 0.05,
-          "pck_0.05": 0.70,
+          "pck_0.05": 0.7,
           "miou": 0.35,
-          "uncertainty_corr": 0.20,
+          "uncertainty_corr": 0.2,
           "pred_motion_mean": 0.07,
           "target_motion_mean": 0.02,
-          "gmm_components": 4,
-          "uses_gmm": 1
+          "distribution_components": 4,
+          "uses_distribution": 1
         }
       }
     }
