@@ -2,4 +2,4 @@ action: done
 gpus: 0
 milestone: core_claim_plus
 test: false
-notes: "Scaled upstream-FPT reproduction completed on core and large-motion procedural benchmarks; validation passes and generated runtime artifacts were removed from git tracking."
+notes: "Final verification passed for a scaled procedural sparse-interaction motion gym; milestone remains core_claim_plus."

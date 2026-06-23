@@ -10,7 +10,7 @@ The paper's contribution is sparse-interaction probabilistic motion prediction. 
 
 ## Approach Scope
 
-Scientists may improve tokenization, conditioning, uncertainty modeling, losses, training schedules, or architectures around the sparse-interaction formulation. Improvements should still solve the same sparse-poke-to-query-flow task and preserve uncertainty outputs that can be evaluated against prediction error.
+Scientists may improve the representation, conditioning strategy, uncertainty estimates, data efficiency, training schedule, or model family around the sparse-interaction formulation. Improvements should still solve the same sparse-poke-to-query-flow task and preserve uncertainty outputs that can be evaluated against prediction error.
 
 ## Out of Bounds
 

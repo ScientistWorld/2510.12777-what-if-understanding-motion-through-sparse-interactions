@@ -34,5 +34,9 @@
 - Downgraded from the previous `secondary_claims` label because the scored reproduction uses procedural articulated data and a local patch image encoder rather than the paper's full DAM/TalkingHead/WebVid evaluations and DINOv2 setup.
 - Removed generated job, trajectory, and CUDA-cache artifacts from Git tracking and added explicit ignore rules for future runs.
 
+### [2026-06-23 04:26] - core_claim_plus
+- Final verification passed: scoring validation, URL checks, method/eval separation, and train/test artifact consistency are clean.
+- Tightened method-agnostic documentation so future methods emit predictions and metadata, while evaluation reconstructs held-out targets independently.
+
 ## Stop Justification
 - Completed at milestone `core_claim_plus`.

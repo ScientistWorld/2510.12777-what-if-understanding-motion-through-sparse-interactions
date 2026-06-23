@@ -1,4 +1,4 @@
-"""Procedural articulated-motion data for the Flow Poke Transformer gym.
+"""Procedural articulated-motion data for the sparse-interaction motion gym.
 
 The original paper evaluates on Drag-A-Move and face videos. This compact
 dataset preserves the relevant problem structure for a reproducible benchmark:

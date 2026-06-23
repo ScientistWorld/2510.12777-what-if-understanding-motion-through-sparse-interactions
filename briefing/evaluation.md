@@ -7,7 +7,7 @@
 - `miou`: intersection-over-union for the predicted moving region; higher is better.
 - `moving_epe` and `static_epe`: endpoint error on moving and static query points; lower is better.
 - `uncertainty_corr`: Pearson correlation between predicted uncertainty and endpoint error; higher is better.
-- `gmm_components` and `uses_gmm`: constraint metrics that check whether the submitted method preserves the probabilistic multi-modal output format used by the benchmark.
+- `distribution_components` and `uncertainty_output`: constraint checks reported in the scores as `gmm_components` and `uses_gmm`. They verify that a submission exposes an uncertainty distribution in the expected artifact fields, while the scientific score is driven by prediction quality and calibration rather than by a specific implementation.
 
 ## Baselines and Targets
 
@@ -17,4 +17,4 @@ This reproduction also defines `synthetic_articulated_core`, a compact articulat
 
 ## Evaluation Protocol
 
-Methods write prediction artifacts containing `pred_flow`, `pred_std`, `seg_score`, `target_flow`, and `moving_mask`. `scripts/evaluate.sh` reads these artifacts through `eval/` and writes `scoring/scores.json`. The evaluator never imports from `method/`, so future submissions can use a different implementation as long as they produce the same artifact format.
+Methods write prediction artifacts containing `pred_flow`, `pred_std`, `seg_score`, and metadata fields such as `eval_seed`, `eval_n`, `flow_scale`, `grid_size`, and `image_size`. The artifacts should not contain labels. `scripts/evaluate.sh` reads these artifacts through `eval/`, reconstructs the held-out targets from the public data generator and artifact metadata, and writes `scoring/scores.json`. The evaluator never imports from `method/`, so future submissions can use a different implementation as long as they produce the same prediction format.
