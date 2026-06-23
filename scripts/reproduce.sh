@@ -22,10 +22,10 @@ rm -f scoring/scores.json
 OUTPUT_DIR=outputs/baseline_nearest EXPERIMENT=synthetic_articulated_core \
   bash scripts/baseline.sh --eval-n 512 --batch-size 128 --flow-scale 0.20
 OUTPUT_DIR=outputs/fpt_synthetic EXPERIMENT=synthetic_articulated_core \
-  bash scripts/method.sh --steps "${FPT_STEPS:-2500}" --batch-size "${FPT_BATCH_SIZE:-64}" --train-n "${FPT_TRAIN_N:-30000}" --eval-n "${FPT_EVAL_N:-512}" --flow-scale 0.20
+  bash scripts/method.sh --steps "${FPT_STEPS:-2000}" --batch-size "${FPT_BATCH_SIZE:-48}" --train-n "${FPT_TRAIN_N:-30000}" --eval-n "${FPT_EVAL_N:-512}" --flow-scale 0.20
 
 OUTPUT_DIR=outputs/baseline_large_motion EXPERIMENT=synthetic_articulated_large_motion \
   bash scripts/baseline.sh --eval-n 512 --batch-size 128 --flow-scale 0.30
 OUTPUT_DIR=outputs/fpt_large_motion EXPERIMENT=synthetic_articulated_large_motion \
-  bash scripts/method.sh --steps "${FPT_STEPS:-2500}" --batch-size "${FPT_BATCH_SIZE:-64}" --train-n "${FPT_TRAIN_N:-30000}" --eval-n "${FPT_EVAL_N:-512}" --flow-scale 0.30 --train-seed 500 --eval-seed 9500
+  bash scripts/method.sh --steps "${FPT_STEPS:-2000}" --batch-size "${FPT_BATCH_SIZE:-48}" --train-n "${FPT_TRAIN_N:-30000}" --eval-n "${FPT_EVAL_N:-512}" --flow-scale 0.30 --train-seed 500 --eval-seed 9500
 python validate.py --compare

@@ -34,10 +34,10 @@
 - [x] Released model checkpoint downloaded and excluded from git
 
 ## Milestones
-- [x] `method_runs`
-- [x] `core_claim`
-- [x] `core_claim_plus`
-- [x] `secondary_claims`
+- [ ] `method_runs` — pending fresh run of upstream-FPT path
+- [ ] `core_claim`
+- [ ] `core_claim_plus`
+- [ ] `secondary_claims`
 - [ ] `majority`
 - [ ] `near_complete`
 - [ ] `full`

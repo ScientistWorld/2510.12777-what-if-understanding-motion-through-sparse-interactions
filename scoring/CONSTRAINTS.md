@@ -10,11 +10,11 @@ Use only the procedural articulated-motion generator in `data/articulated.py` wi
 
 ## Output Contract
 
-Methods must write `predictions.pt` with `pred_flow`, `pred_std`, `seg_score`, `target_flow`, and `moving_mask`. `target_flow` and `moving_mask` must come from the benchmark data loader, not from method-side recomputation or modification.
+Methods must write `predictions.pt` with `pred_flow`, `pred_std`, `seg_score`, and benchmark metadata: `eval_seed`, `eval_n`, `flow_scale`, `grid_size`, and `image_size`. Evaluation reconstructs `target_flow` and `moving_mask` from `data/articulated.py`; methods must not provide labels in the artifact.
 
 ## Compliance Checklist
 
 - [ ] Uses the fixed `data/articulated.py` benchmark and test seed.
-- [ ] Produces the standard prediction artifact.
+- [ ] Produces the standard prediction artifact without labels.
 - [ ] Does not train or tune on the evaluator's held-out seed.
 - [ ] Does not increase input resolution, query count, or dataset size for only one method.

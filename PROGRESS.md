@@ -2,6 +2,8 @@
 
 ## What Works
 
+- Current turn audit update: the previous compact implementation ran and produced strong synthetic scores, but it omitted several named FPT components from the paper. The active path has now been rewired to instantiate the upstream `FlowPokeTransformer` implementation from `method/flow-poke-transformer`, scaled down in width/depth and using a local patch image feature extractor in place of DINOv2 so compute jobs remain offline-safe.
+- The evaluator no longer reads `target_flow` or `moving_mask` from method artifacts. It reconstructs deterministic held-out labels from `data/articulated.py` using artifact metadata, which closes the main audit loophole in the gym.
 - Continuation audit: the existing implementation is a scaled but recognizable Flow Poke Transformer reproduction, not a generic surrogate. The code contains sparse poke/query tokenization, image-conditioned transformer processing, query-causal masking, full-covariance GMM outputs, and NLL training.
 - Read the paper and identified the core algorithm: sparse poke/query tokens, image features, query-causal attention, image cross-attention, and full-covariance Gaussian-mixture flow prediction.
 - Cloned the official Flow Poke Transformer code release into `method/flow-poke-transformer`.
@@ -31,6 +33,7 @@
 
 ## Remaining
 
+- Run the newly staged upstream-FPT path in the managed GPU container. The milestone is reset to `none` until that path executes successfully and produces fresh scores.
 - Higher milestones require reproducing the full paper-scale evaluations on TalkingHead/WebVid and Drag-A-Move rather than the tracked procedural substitute.
 - Direct use of the released checkpoint remains possible future work if all official preprocessing and backbone dependencies are packaged for offline compute nodes.
 
@@ -38,6 +41,7 @@
 
 - The paper's full DAM/TalkingHead evaluation data are not packaged with the paper release.
 - The official model release depends on external DINO loading for direct use; compute jobs cannot access internet, so the first reproducible run uses a compact local implementation of the same computational method.
+- The active implementation now avoids DINO downloads by monkeypatching the upstream FPT image embedder to a local patch encoder. This preserves the paper's FPT transformer/distribution computation but not the exact pretrained image backbone.
 - The initial synthetic generator produced too few moving grid points, making average EPE mostly a static-background metric. The generator and loss were rebalanced, which fixed the core benchmark.
 - Login-node Python does not have `torch`; runtime checks that import Torch must run in the compute container where `environment/setup.sh` installs dependencies.
 - Full paper datasets and official benchmark preprocessing were not reproduced in this turn; the current milestone is for a scaled, reusable synthetic gym that preserves the sparse-interaction motion-prediction problem.
@@ -46,4 +50,5 @@
 
 - **Evaluation data:** the paper evaluates on TalkingHead-1KH/WebVid and Drag-A-Move. This reproduction first uses a tracked procedural articulated-motion benchmark because the full evaluation datasets are not bundled and would require additional acquisition/preprocessing. The substitute preserves the sparse-interaction motion-prediction task and includes non-trivial static, moving, and ambiguous articulated cases. After the first job, the moving regions were enlarged to avoid a trivial mostly-static benchmark.
 - **Scale:** the reproduction model is smaller than the paper's open-set model to fit a quick first GPU job. The core computation is preserved: sparse poke/query tokens, image conditioning, query-causal attention, and full-covariance GMM flow prediction.
+- **Image backbone:** the paper uses DINOv2 image features. The submitted job uses the upstream FPT code with a local trainable patch encoder because compute nodes have no internet and the synthetic benchmark is small. This is a resource substitution, not a replacement of the sparse-interaction FPT algorithm.
 - **Reference file compatibility:** the protocol prefers `reference.json` to contain only paper-reported numbers. The local validator in this workspace requires every scored experiment to also appear in `reference.json`, so the synthetic benchmark target entries remain there and are labeled as local, non-paper targets.

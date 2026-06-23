@@ -1,13 +1,28 @@
-"""Compact Flow Poke Transformer implementation for the reproduction benchmark."""
+"""Scaled Flow Poke Transformer wrapper for the reproduction benchmark.
+
+The active model reuses the upstream FPT implementation in
+``method/flow-poke-transformer`` so the tokenization, RoPE attention,
+camera-static conditioning, and full-covariance GMM head match the paper's
+computation. The only scale substitution is the image feature extractor:
+the paper uses DINOv2 features, while this benchmark uses a small local patch
+encoder to avoid runtime internet downloads on compute nodes.
+"""
 
 from __future__ import annotations
 
 import math
+from pathlib import Path
+import sys
 
 import torch
 from torch import nn
 import torch.nn.functional as F
 from torch.distributions import Categorical, MixtureSameFamily, MultivariateNormal
+
+
+_OFFICIAL_REPO = Path(__file__).resolve().parents[1] / "flow-poke-transformer"
+if str(_OFFICIAL_REPO) not in sys.path:
+    sys.path.insert(0, str(_OFFICIAL_REPO))
 
 
 def squareplus(x: torch.Tensor) -> torch.Tensor:
@@ -103,3 +118,124 @@ class CompactFPT(nn.Module):
         tril[..., 1, 0] = tril_vals[..., 1]
         tril[..., 1, 1] = squareplus(tril_vals[..., 2]) + 1e-4
         return MixtureSameFamily(Categorical(logits=logits), MultivariateNormal(loc, scale_tril=tril))
+
+
+class LocalImageFeatureExtractor(nn.Module):
+    """Drop-in non-downloading image token extractor for upstream FPT.
+
+    It intentionally keeps the same public interface as the upstream
+    ``DinoFeatureExtractor``: an ``embed_dim`` attribute and a forward pass
+    returning ``B, D, H, W`` image tokens.
+    """
+
+    def __init__(
+        self,
+        image_size: int = 64,
+        embed_dim: int = 64,
+        patch_size: int = 8,
+        requires_grad: bool = True,
+        **_: object,
+    ) -> None:
+        super().__init__()
+        self.image_size = int(image_size)
+        self.embed_dim = int(embed_dim)
+        self.patch_size = int(patch_size)
+        self.net = nn.Sequential(
+            nn.Conv2d(3, self.embed_dim, kernel_size=self.patch_size, stride=self.patch_size),
+            nn.GELU(),
+            nn.Conv2d(self.embed_dim, self.embed_dim, kernel_size=3, padding=1),
+            nn.GELU(),
+            nn.Conv2d(self.embed_dim, self.embed_dim, kernel_size=1),
+        )
+        for parameter in self.parameters():
+            parameter.requires_grad = bool(requires_grad)
+
+    def forward(self, imgs: torch.Tensor) -> torch.Tensor:
+        if imgs.shape[-2:] != (self.image_size, self.image_size):
+            imgs = F.interpolate(imgs, size=(self.image_size, self.image_size), mode="bilinear", align_corners=False)
+        return self.net(imgs)
+
+
+class OfficialTinyFPT(nn.Module):
+    """Small-scale upstream Flow Poke Transformer used by the reproduction.
+
+    This class keeps the paper's FPT computation path and only reduces model
+    width/depth plus image-feature backbone size for the synthetic benchmark.
+    """
+
+    def __init__(
+        self,
+        width: int = 64,
+        depth: int = 2,
+        d_head: int = 16,
+        components: int = 4,
+        image_size: int = 64,
+        image_embed_dim: int = 64,
+        patch_size: int = 8,
+    ) -> None:
+        super().__init__()
+        import flow_poke.model as official_model
+
+        original_extractor = official_model.DinoFeatureExtractor
+        official_model.DinoFeatureExtractor = LocalImageFeatureExtractor
+        try:
+            self.inner = official_model.FlowPokeTransformer(
+                width=width,
+                depth=depth,
+                n_components=components,
+                train_image_feature_extractor=True,
+                layer_params={"d_head": d_head},
+                img_embedder_params={
+                    "image_size": image_size,
+                    "embed_dim": image_embed_dim,
+                    "patch_size": patch_size,
+                },
+            )
+        finally:
+            official_model.DinoFeatureExtractor = original_extractor
+        self.components = components
+        self.width = width
+        self.depth = depth
+        self.d_head = d_head
+        self.image_embed_dim = image_embed_dim
+
+    @staticmethod
+    def _query_causal_mask(n_pokes: int, n_queries: int, device: torch.device) -> torch.Tensor:
+        length = n_pokes + n_queries
+        mask = torch.full((1, 1, length, length), float("-inf"), device=device)
+        if n_pokes:
+            poke_mask = torch.triu(torch.full((n_pokes, n_pokes), float("-inf"), device=device), diagonal=1)
+            poke_mask = poke_mask.masked_fill(poke_mask != float("-inf"), 0.0)
+            mask[:, :, :n_pokes, :n_pokes] = poke_mask
+            mask[:, :, n_pokes:, :n_pokes] = 0.0
+        if n_queries:
+            eye = torch.eye(n_queries, device=device, dtype=torch.bool)
+            mask[:, :, n_pokes:, n_pokes:] = torch.zeros((n_queries, n_queries), device=device).masked_fill(
+                ~eye, float("-inf")
+            )
+        return mask
+
+    def forward(
+        self,
+        image: torch.Tensor,
+        poke_pos: torch.Tensor,
+        poke_flow: torch.Tensor,
+        query_pos: torch.Tensor,
+        camera_static: torch.Tensor | None = None,
+    ) -> MixtureSameFamily:
+        if camera_static is None:
+            camera_static = torch.ones(image.shape[0], dtype=torch.bool, device=image.device)
+        d_img = self.inner.embed_image(image)
+        batch, n_pokes, flow_dim = poke_flow.shape
+        n_queries = query_pos.shape[1]
+        pos = torch.cat([poke_pos, query_pos], dim=1)
+        flow = torch.cat([poke_flow, poke_flow.new_zeros((batch, n_queries, flow_dim))], dim=1)
+        is_query = torch.cat(
+            [
+                torch.zeros((batch, n_pokes), dtype=torch.bool, device=image.device),
+                torch.ones((batch, n_queries), dtype=torch.bool, device=image.device),
+            ],
+            dim=1,
+        )
+        mask = self._query_causal_mask(n_pokes, n_queries, image.device)
+        return self.inner(pos, flow, is_query, camera_static, mask, d_img)[:, n_pokes:]

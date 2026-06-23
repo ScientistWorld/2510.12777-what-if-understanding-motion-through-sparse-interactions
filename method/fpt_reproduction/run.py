@@ -10,7 +10,7 @@ import torch.nn.functional as F
 
 sys.path.append(str(Path(__file__).resolve().parents[2]))
 from data.articulated import ArticulatedConfig, loader
-from method.fpt_reproduction.model import CompactFPT
+from method.fpt_reproduction.model import OfficialTinyFPT
 
 
 def mean_from_dist(dist):
@@ -55,6 +55,10 @@ def main():
     ap.add_argument("--flow-scale", type=float, default=0.20)
     ap.add_argument("--zero-poke-prob", type=float, default=0.25)
     ap.add_argument("--kl-samples", type=int, default=8)
+    ap.add_argument("--width", type=int, default=64)
+    ap.add_argument("--depth", type=int, default=2)
+    ap.add_argument("--d-head", type=int, default=16)
+    ap.add_argument("--image-embed-dim", type=int, default=64)
     args = ap.parse_args()
 
     out = Path(args.output_dir)
@@ -62,7 +66,13 @@ def main():
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     torch.manual_seed(7)
     cfg = ArticulatedConfig(flow_scale=args.flow_scale)
-    model = CompactFPT().to(device)
+    model = OfficialTinyFPT(
+        width=args.width,
+        depth=args.depth,
+        d_head=args.d_head,
+        image_embed_dim=args.image_embed_dim,
+        image_size=cfg.image_size,
+    ).to(device)
     opt = torch.optim.AdamW(model.parameters(), lr=3e-4, weight_decay=1e-3)
     train_iter = iter(loader(args.train_n, args.batch_size, seed=args.train_seed, shuffle=True, cfg=cfg))
     last = {}
@@ -81,8 +91,7 @@ def main():
             poke_flow = poke_flow[:, :0]
         dist = model(batch["image"], poke_pos, poke_flow, batch["query_pos"])
         nll = -dist.log_prob(batch["query_flow"].double()).float()
-        weight = batch.get("query_weight", torch.ones_like(nll)).float()
-        loss = (nll * weight).sum() / weight.sum().clamp_min(1.0)
+        loss = nll.mean()
         opt.zero_grad(set_to_none=True)
         loss.backward()
         torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
@@ -108,13 +117,33 @@ def main():
                 "pred_flow": mean.cpu(),
                 "pred_std": std.cpu(),
                 "seg_score": seg_score.cpu(),
-                "target_flow": batch["query_flow"].cpu(),
-                "moving_mask": batch["moving_mask"].cpu(),
             })
     artifact = {k: torch.cat([p[k] for p in preds], dim=0) for k in preds[0]}
+    artifact.update(
+        {
+            "eval_seed": int(args.eval_seed),
+            "eval_n": int(args.eval_n),
+            "flow_scale": float(args.flow_scale),
+            "grid_size": int(cfg.grid_size),
+            "image_size": int(cfg.image_size),
+        }
+    )
     torch.save(artifact, out / "predictions.pt")
     with open(out / "method_metadata.json", "w") as f:
-        json.dump({"method": "compact_flow_poke_transformer", "uses_gmm": True, "components": model.components}, f, indent=2)
+        json.dump(
+            {
+                "method": "official_tiny_flow_poke_transformer",
+                "uses_gmm": True,
+                "components": model.components,
+                "uses_upstream_fpt": True,
+                "width": model.width,
+                "depth": model.depth,
+                "d_head": model.d_head,
+                "image_embedder": "local_patch_encoder",
+            },
+            f,
+            indent=2,
+        )
 
 
 if __name__ == "__main__":

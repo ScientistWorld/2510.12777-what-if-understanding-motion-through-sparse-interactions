@@ -9,6 +9,34 @@ from pathlib import Path
 import numpy as np
 import torch
 
+from data.articulated import ArticulatedConfig, loader
+
+
+def _scalar(artifact: dict, key: str, default):
+    value = artifact.get(key, default)
+    if torch.is_tensor(value):
+        return value.item()
+    return value
+
+
+def _load_targets(artifact: dict, pred: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+    eval_n = int(_scalar(artifact, "eval_n", pred.shape[0]))
+    eval_seed = int(_scalar(artifact, "eval_seed", 9000))
+    flow_scale = float(_scalar(artifact, "flow_scale", 0.20))
+    grid_size = int(_scalar(artifact, "grid_size", int(np.sqrt(pred.shape[1]))))
+    image_size = int(_scalar(artifact, "image_size", 64))
+    cfg = ArticulatedConfig(image_size=image_size, grid_size=grid_size, flow_scale=flow_scale)
+    targets = []
+    moving = []
+    for batch in loader(eval_n, batch_size=128, seed=eval_seed, shuffle=False, num_workers=2, cfg=cfg):
+        targets.append(batch["query_flow"])
+        moving.append(batch["moving_mask"])
+    target = torch.cat(targets, dim=0).float()
+    moving_mask = torch.cat(moving, dim=0).float()
+    if target.shape != pred.shape:
+        raise ValueError(f"Target shape {tuple(target.shape)} does not match prediction shape {tuple(pred.shape)}")
+    return target, moving_mask
+
 
 def _pearson(a: torch.Tensor, b: torch.Tensor) -> float:
     x = a.flatten().double()
@@ -34,8 +62,7 @@ def _miou_from_scores(score: torch.Tensor, target: torch.Tensor) -> float:
 def evaluate(run_dir: Path) -> dict[str, float]:
     artifact = torch.load(run_dir / "predictions.pt", map_location="cpu")
     pred = artifact["pred_flow"].float()
-    target = artifact["target_flow"].float()
-    moving = artifact["moving_mask"].float()
+    target, moving = _load_targets(artifact, pred)
     std = artifact["pred_std"].float()
     seg_score = artifact["seg_score"].float()
 

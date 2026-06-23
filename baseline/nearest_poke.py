@@ -39,11 +39,18 @@ def main() -> None:
                 "pred_flow": pred,
                 "pred_std": torch.full_like(score, 0.02),
                 "seg_score": score,
-                "target_flow": batch["query_flow"],
-                "moving_mask": batch["moving_mask"],
             }
         )
     artifact = {k: torch.cat([p[k] for p in preds], dim=0) for k in preds[0]}
+    artifact.update(
+        {
+            "eval_seed": int(args.eval_seed),
+            "eval_n": int(args.eval_n),
+            "flow_scale": float(args.flow_scale),
+            "grid_size": int(cfg.grid_size),
+            "image_size": int(cfg.image_size),
+        }
+    )
     torch.save(artifact, out / "predictions.pt")
     with open(out / "method_metadata.json", "w") as f:
         json.dump({"method": "nearest_poke_baseline", "uses_gmm": False, "components": 0}, f, indent=2)
