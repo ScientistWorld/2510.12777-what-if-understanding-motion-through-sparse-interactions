@@ -5,15 +5,51 @@
       "weight": 0.20,
       "primary_metric": "epe_10_pokes",
       "metrics": {
-        "epe_1_poke": {"higher_is_better": false, "coefficient": 1.0},
-        "pck_1_poke": {"higher_is_better": true, "coefficient": 0.5},
-        "lpips_1_poke": {"higher_is_better": false, "coefficient": -0.2},
-        "epe_10_pokes": {"higher_is_better": false, "coefficient": 1.0},
-        "pck_10_pokes": {"higher_is_better": true, "coefficient": 0.5},
-        "lpips_10_pokes": {"higher_is_better": false, "coefficient": -0.2},
-        "epe_100_pokes": {"higher_is_better": false, "coefficient": 1.0},
-        "pck_100_pokes": {"higher_is_better": true, "coefficient": 0.5},
-        "lpips_100_pokes": {"higher_is_better": false, "coefficient": -0.2}
+        "epe_1_poke": {
+          "higher_is_better": false,
+          "coefficient": 1.0,
+          "description": "Endpoint error for dense face motion from one sparse poke."
+        },
+        "pck_1_poke": {
+          "higher_is_better": true,
+          "coefficient": 0.5,
+          "description": "Percentage of correct keypoints for dense face motion from one sparse poke."
+        },
+        "lpips_1_poke": {
+          "higher_is_better": false,
+          "coefficient": -0.2,
+          "description": "Perceptual image reconstruction distance after warping with one-poke predicted motion."
+        },
+        "epe_10_pokes": {
+          "higher_is_better": false,
+          "coefficient": 1.0,
+          "description": "Endpoint error for dense face motion from ten sparse pokes."
+        },
+        "pck_10_pokes": {
+          "higher_is_better": true,
+          "coefficient": 0.5,
+          "description": "Percentage of correct keypoints for dense face motion from ten sparse pokes."
+        },
+        "lpips_10_pokes": {
+          "higher_is_better": false,
+          "coefficient": -0.2,
+          "description": "Perceptual image reconstruction distance after warping with ten-poke predicted motion."
+        },
+        "epe_100_pokes": {
+          "higher_is_better": false,
+          "coefficient": 1.0,
+          "description": "Endpoint error for dense face motion when many sparse pokes are available."
+        },
+        "pck_100_pokes": {
+          "higher_is_better": true,
+          "coefficient": 0.5,
+          "description": "Percentage of correct keypoints for dense face motion when many sparse pokes are available."
+        },
+        "lpips_100_pokes": {
+          "higher_is_better": false,
+          "coefficient": -0.2,
+          "description": "Perceptual image reconstruction distance after warping with many-poke predicted motion."
+        }
       },
       "results": {
         "fpt_webvid": {
@@ -35,9 +71,21 @@
       "weight": 0.20,
       "primary_metric": "epe",
       "metrics": {
-        "epe": {"higher_is_better": false, "coefficient": 1.0},
-        "pck": {"higher_is_better": true, "coefficient": 0.6},
-        "miou": {"higher_is_better": true, "coefficient": 0.8}
+        "epe": {
+          "higher_is_better": false,
+          "coefficient": 1.0,
+          "description": "Endpoint error for articulated object motion prediction."
+        },
+        "pck": {
+          "higher_is_better": true,
+          "coefficient": 0.6,
+          "description": "Percentage of correct keypoints for articulated object motion prediction."
+        },
+        "miou": {
+          "higher_is_better": true,
+          "coefficient": 0.8,
+          "description": "Mean intersection-over-union for moving-part segmentation."
+        }
       },
       "results": {
         "motion_i2v": {"type": "baseline", "epe": 33.27, "pck": 0.043, "miou": 0.073},
@@ -52,9 +100,21 @@
       "weight": 0.15,
       "primary_metric": "uncertainty_corr",
       "metrics": {
-        "uncertainty_corr": {"higher_is_better": true, "coefficient": 1.0},
-        "gmm_components": {"higher_is_better": false, "coefficient": -0.1},
-        "uses_gmm": {"higher_is_better": true, "coefficient": 0.2}
+        "uncertainty_corr": {
+          "higher_is_better": true,
+          "coefficient": 1.0,
+          "description": "Pearson correlation between predicted motion uncertainty and realized endpoint error."
+        },
+        "gmm_components": {
+          "higher_is_better": false,
+          "coefficient": -0.1,
+          "description": "Number of Gaussian mixture components used for explicit distributional prediction."
+        },
+        "uses_gmm": {
+          "higher_is_better": true,
+          "coefficient": 0.2,
+          "description": "Indicator that the method exposes an explicit Gaussian-mixture motion distribution."
+        }
       },
       "results": {
         "fpt_sample": {"type": "proposed", "uncertainty_corr": 0.66, "gmm_components": 4, "uses_gmm": 1},
@@ -67,16 +127,66 @@
       "weight": 0.30,
       "primary_metric": "epe",
       "metrics": {
-        "epe": {"higher_is_better": false, "coefficient": 1.0},
-        "moving_epe": {"higher_is_better": false, "coefficient": 0.6},
-        "static_epe": {"higher_is_better": false, "coefficient": -0.4},
-        "pck_0.05": {"higher_is_better": true, "coefficient": 0.6},
-        "miou": {"higher_is_better": true, "coefficient": 0.6},
-        "uncertainty_corr": {"higher_is_better": true, "coefficient": 0.3},
-        "pred_motion_mean": {"higher_is_better": false, "coefficient": -0.1},
-        "target_motion_mean": {"higher_is_better": false, "coefficient": 0.0},
-        "gmm_components": {"higher_is_better": false, "coefficient": -0.1},
-        "uses_gmm": {"higher_is_better": true, "coefficient": 0.2}
+        "epe": {
+          "higher_is_better": false,
+          "coefficient": 1.0,
+          "description": "Mean endpoint error over all query points."
+        },
+        "moving_epe": {
+          "higher_is_better": false,
+          "coefficient": 0.6,
+          "description": "Endpoint error restricted to query points on parts that should move."
+        },
+        "static_epe": {
+          "higher_is_better": false,
+          "coefficient": -0.4,
+          "description": "Endpoint error restricted to query points on static parts, penalizing spillover motion."
+        },
+        "pck_0.05": {
+          "higher_is_better": true,
+          "coefficient": 0.6,
+          "description": "Fraction of query points with endpoint error below 0.05 in normalized image coordinates."
+        },
+        "miou": {
+          "higher_is_better": true,
+          "coefficient": 0.6,
+          "description": "Best moving-part segmentation IoU over a fixed threshold sweep."
+        },
+        "seg_auc": {
+          "higher_is_better": true,
+          "coefficient": 0.4,
+          "description": "Threshold-independent AUC for ranking moving query points above static query points."
+        },
+        "uncertainty_corr": {
+          "higher_is_better": true,
+          "coefficient": 0.3,
+          "description": "Pearson correlation between predicted uncertainty and endpoint error."
+        },
+        "pred_motion_mean": {
+          "higher_is_better": false,
+          "coefficient": -0.1,
+          "description": "Mean predicted motion magnitude, used as a weak penalty against excessive motion everywhere."
+        },
+        "target_motion_mean": {
+          "higher_is_better": false,
+          "coefficient": 0.0,
+          "description": "Mean target motion magnitude for slice diagnostics; coefficient is zero because it is data-defined."
+        },
+        "motion_mean_abs_error": {
+          "higher_is_better": false,
+          "coefficient": -0.2,
+          "description": "Absolute error between mean predicted and mean target motion magnitudes."
+        },
+        "gmm_components": {
+          "higher_is_better": false,
+          "coefficient": -0.1,
+          "description": "Number of Gaussian mixture components reported by the method."
+        },
+        "uses_gmm": {
+          "higher_is_better": true,
+          "coefficient": 0.2,
+          "description": "Indicator that the method reports an explicit Gaussian-mixture distribution."
+        }
       },
       "results": {
         "nearest_poke": {
@@ -112,16 +222,66 @@
       "weight": 0.15,
       "primary_metric": "epe",
       "metrics": {
-        "epe": {"higher_is_better": false, "coefficient": 1.0},
-        "moving_epe": {"higher_is_better": false, "coefficient": 0.6},
-        "static_epe": {"higher_is_better": false, "coefficient": -0.4},
-        "pck_0.05": {"higher_is_better": true, "coefficient": 0.6},
-        "miou": {"higher_is_better": true, "coefficient": 0.6},
-        "uncertainty_corr": {"higher_is_better": true, "coefficient": 0.3},
-        "pred_motion_mean": {"higher_is_better": false, "coefficient": -0.1},
-        "target_motion_mean": {"higher_is_better": false, "coefficient": 0.0},
-        "gmm_components": {"higher_is_better": false, "coefficient": -0.1},
-        "uses_gmm": {"higher_is_better": true, "coefficient": 0.2}
+        "epe": {
+          "higher_is_better": false,
+          "coefficient": 1.0,
+          "description": "Mean endpoint error over all query points under the larger-motion setting."
+        },
+        "moving_epe": {
+          "higher_is_better": false,
+          "coefficient": 0.6,
+          "description": "Endpoint error on moving query points under the larger-motion setting."
+        },
+        "static_epe": {
+          "higher_is_better": false,
+          "coefficient": -0.4,
+          "description": "Endpoint error on static query points, penalizing spillover motion under larger pokes."
+        },
+        "pck_0.05": {
+          "higher_is_better": true,
+          "coefficient": 0.6,
+          "description": "Fraction of query points with endpoint error below 0.05 in the larger-motion setting."
+        },
+        "miou": {
+          "higher_is_better": true,
+          "coefficient": 0.6,
+          "description": "Best moving-part segmentation IoU over a fixed threshold sweep under larger pokes."
+        },
+        "seg_auc": {
+          "higher_is_better": true,
+          "coefficient": 0.4,
+          "description": "Threshold-independent AUC for ranking moving query points above static query points under larger pokes."
+        },
+        "uncertainty_corr": {
+          "higher_is_better": true,
+          "coefficient": 0.3,
+          "description": "Pearson correlation between predicted uncertainty and endpoint error under larger pokes."
+        },
+        "pred_motion_mean": {
+          "higher_is_better": false,
+          "coefficient": -0.1,
+          "description": "Mean predicted motion magnitude, used as a weak penalty against excessive motion everywhere."
+        },
+        "target_motion_mean": {
+          "higher_is_better": false,
+          "coefficient": 0.0,
+          "description": "Mean target motion magnitude for slice diagnostics; coefficient is zero because it is data-defined."
+        },
+        "motion_mean_abs_error": {
+          "higher_is_better": false,
+          "coefficient": -0.2,
+          "description": "Absolute error between mean predicted and mean target motion magnitudes under larger pokes."
+        },
+        "gmm_components": {
+          "higher_is_better": false,
+          "coefficient": -0.1,
+          "description": "Number of Gaussian mixture components reported by the method."
+        },
+        "uses_gmm": {
+          "higher_is_better": true,
+          "coefficient": 0.2,
+          "description": "Indicator that the method reports an explicit Gaussian-mixture distribution."
+        }
       },
       "results": {
         "nearest_poke": {

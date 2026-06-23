@@ -124,6 +124,27 @@ def _miou_from_scores(score: torch.Tensor, target: torch.Tensor) -> float:
     return best
 
 
+def _binary_auc(score: torch.Tensor, target: torch.Tensor) -> float:
+    score = score.flatten().double()
+    target = (target.flatten() > 0.5).double()
+    positives = target.sum()
+    negatives = target.numel() - positives
+    if positives <= 0 or negatives <= 0:
+        return 0.5
+
+    sorted_score, order = torch.sort(score)
+    sorted_target = target[order]
+    unique_values, counts = torch.unique_consecutive(sorted_score, return_counts=True)
+    del unique_values
+    end_ranks = torch.cumsum(counts.double(), dim=0)
+    start_ranks = end_ranks - counts.double() + 1.0
+    average_ranks = (start_ranks + end_ranks) / 2.0
+    ranks = torch.repeat_interleave(average_ranks, counts)
+    positive_rank_sum = (ranks * sorted_target).sum()
+    auc = (positive_rank_sum - positives * (positives + 1.0) / 2.0) / (positives * negatives)
+    return float(auc.cpu())
+
+
 def evaluate(run_dir: Path) -> dict[str, float]:
     artifact = torch.load(run_dir / "predictions.pt", map_location="cpu")
     pred_all = artifact["pred_flow"].float()
@@ -148,9 +169,11 @@ def evaluate(run_dir: Path) -> dict[str, float]:
         "static_epe": float(epe_per_point[static_points].mean().item()),
         "pck_0.05": float((epe_per_point < 0.05).float().mean().item()),
         "miou": _miou_from_scores(seg_score, moving),
+        "seg_auc": _binary_auc(seg_score, moving),
         "uncertainty_corr": _pearson(std, epe_per_point),
         "pred_motion_mean": float(pred.norm(dim=-1).mean().item()),
         "target_motion_mean": float(motion_mag.mean().item()),
+        "motion_mean_abs_error": float((pred.norm(dim=-1).mean() - motion_mag.mean()).abs().item()),
     }
     metadata = _load_metadata(run_dir)
     if metadata:
