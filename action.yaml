@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim_plus
-notes: "Run scripts/reproduce.sh for the active upstream-FPT path on both synthetic articulated settings; regenerate scores.json with label-regenerating eval and validate.py --compare."
+notes: "Retry scripts/reproduce.sh after fixing eval import path; regenerate upstream-FPT synthetic scores and run validate.py --compare."

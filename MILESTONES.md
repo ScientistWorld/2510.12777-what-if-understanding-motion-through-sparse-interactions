@@ -15,5 +15,10 @@
 - Audited method and evaluation code again: active code now uses the upstream FPT transformer/distribution computation with a local image embedder, and `eval/` reconstructs labels independently from method artifacts.
 - Historical output artifacts still come from the older compact path, so submitting a fresh full local reproduction job to generate current scores for both synthetic settings.
 
+### [2026-06-23 04:07] - core_claim_plus
+- Job `c009d9ca-7ed` failed before training because `eval/evaluate_articulated.py` could not import the workspace `data` package inside the compute job.
+- Patched the evaluator and `scripts/evaluate.sh` to put `/home/user` on Python's import path.
+- Resubmitting the full upstream-FPT reproduction job; no new score is claimed from the failed run.
+
 ## Stop Justification
 - Not stopped.

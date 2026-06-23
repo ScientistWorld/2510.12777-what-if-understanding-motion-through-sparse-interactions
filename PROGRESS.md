@@ -3,6 +3,7 @@
 ## What Works
 
 - Continuation audit: implementation and evaluation are structurally sound after the upstream-FPT rewrite. The active method imports the official `FlowPokeTransformer` and preserves the paper's sparse poke/query token path, RoPE transformer, adaptive conditioning, and full-covariance GMM likelihood. The evaluator is method-independent and regenerates labels from the fixed procedural benchmark seed.
+- Job `c009d9ca-7ed` failed before any training or scoring because the compute-container invocation of `eval/evaluate_articulated.py` did not have `/home/user` on `PYTHONPATH`, so `from data.articulated import ...` failed. The evaluator now appends the workspace root to `sys.path`, and `scripts/evaluate.sh` exports `PYTHONPATH=/home/user:$PYTHONPATH` before calling evaluation.
 - Historical `outputs/` artifacts still report `compact_flow_poke_transformer`, so they should not be treated as evidence for the current stricter upstream-FPT path. `scripts/run.sh` now calls `scripts/reproduce.sh` to regenerate both local synthetic settings from the active code.
 - Current turn audit update: the previous compact implementation ran and produced strong synthetic scores, but it omitted several named FPT components from the paper. The active path has now been rewired to instantiate the upstream `FlowPokeTransformer` implementation from `method/flow-poke-transformer`, scaled down in width/depth and using a local patch image feature extractor in place of DINOv2 so compute jobs remain offline-safe.
 - The evaluator no longer reads `target_flow` or `moving_mask` from method artifacts. It reconstructs deterministic held-out labels from `data/articulated.py` using artifact metadata, which closes the main audit loophole in the gym.
@@ -41,6 +42,7 @@
 
 ## Issues
 
+- Job `c009d9ca-7ed` did not advance the reproduction milestone because it failed during baseline evaluation setup, before the active method ran.
 - The paper's full DAM/TalkingHead evaluation data are not packaged with the paper release.
 - The official model release depends on external DINO loading for direct use; compute jobs cannot access internet, so the first reproducible run uses a compact local implementation of the same computational method.
 - The active implementation now avoids DINO downloads by monkeypatching the upstream FPT image embedder to a local patch encoder. This preserves the paper's FPT transformer/distribution computation but not the exact pretrained image backbone.
