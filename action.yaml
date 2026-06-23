@@ -1,4 +1,5 @@
 action: done
 gpus: 0
+milestone: secondary_claims
 test: false
-notes: "Even/odd saved-artifact split; 48 train metrics, 48 test metrics; primary EPE train/test gaps are <=4.1% for compact_fpt and <=2.3% for nearest_poke; caveat: deterministic same-artifact split, not OOD."
+notes: "Core claim satisfied by the committed upstream-FPT reproduction: compact_fpt beats nearest_poke on synthetic core and large-motion EPE/PCK/mIoU/uncertainty with GMM outputs; train/test split scores are complete."
