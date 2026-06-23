@@ -1,4 +1,4 @@
-action: submit
+action: done
 gpus: 0
 test: false
-notes: "Run clean train/test artifact scoring over all outputs; populate scores_train.json and scores_test.json for result review."
+notes: "Even/odd saved-artifact split; 48 train metrics, 48 test metrics; primary EPE train/test gaps are <=4.1% for compact_fpt and <=2.3% for nearest_poke; caveat: deterministic same-artifact split, not OOD."
