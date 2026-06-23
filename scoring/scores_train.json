@@ -1,0 +1,68 @@
+{
+  "experiments": {
+    "synthetic_articulated_core": {
+      "results": {
+        "compact_fpt": {
+          "epe": 0.03916433826088905,
+          "gmm_components": 4.0,
+          "miou": 0.42042675614356995,
+          "motion_mean_abs_error": 0.02988855354487896,
+          "moving_epe": 0.07144738733768463,
+          "pck_0.05": 0.92913818359375,
+          "pred_motion_mean": 0.038531772792339325,
+          "seg_auc": 0.8359135793921443,
+          "static_epe": 0.03666681796312332,
+          "target_motion_mean": 0.008643219247460365,
+          "uncertainty_corr": 0.5228491092211641,
+          "uses_gmm": 1.0
+        },
+        "nearest_poke": {
+          "epe": 0.14369714260101318,
+          "gmm_components": 0.0,
+          "miou": 0.038787841796875,
+          "motion_mean_abs_error": 0.143697127699852,
+          "moving_epe": 0.03170895203948021,
+          "pck_0.05": 0.0471649169921875,
+          "pred_motion_mean": 0.1523403525352478,
+          "seg_auc": 0.4974736781506486,
+          "static_epe": 0.15236090123653412,
+          "target_motion_mean": 0.008643219247460365,
+          "uncertainty_corr": 0.0,
+          "uses_gmm": 0.0
+        }
+      }
+    },
+    "synthetic_articulated_large_motion": {
+      "results": {
+        "compact_fpt": {
+          "epe": 0.018045172095298767,
+          "gmm_components": 4.0,
+          "miou": 0.3628292381763458,
+          "motion_mean_abs_error": 0.0012415237724781036,
+          "moving_epe": 0.13052129745483398,
+          "pck_0.05": 0.9305877685546875,
+          "pred_motion_mean": 0.011750925332307816,
+          "seg_auc": 0.8548100272838962,
+          "static_epe": 0.010215847752988338,
+          "target_motion_mean": 0.010509401559829712,
+          "uncertainty_corr": 0.635661521013,
+          "uses_gmm": 1.0
+        },
+        "nearest_poke": {
+          "epe": 0.19306612014770508,
+          "gmm_components": 0.0,
+          "miou": 0.038787841796875,
+          "motion_mean_abs_error": 0.19306612014770508,
+          "moving_epe": 0.04240388423204422,
+          "pck_0.05": 0.0388946533203125,
+          "pred_motion_mean": 0.20468074083328247,
+          "seg_auc": 0.4974736781506486,
+          "static_epe": 0.20472180843353271,
+          "target_motion_mean": 0.01161462627351284,
+          "uncertainty_corr": 0.0,
+          "uses_gmm": 0.0
+        }
+      }
+    }
+  }
+}
