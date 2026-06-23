@@ -11,6 +11,7 @@
 - First GPU smoke job completed successfully: the compact FPT trained for 600 steps, produced prediction artifacts, wrote `scoring/scores.json`, and passed `validate.py --compare`.
 - Second GPU job completed successfully on the rebalanced synthetic benchmark and supports the core claim.
 - Updated the method artifact generation to use a distribution-change segmentation score: the trained FPT is evaluated once with the poke and once without pokes, then the per-query score estimates the KL divergence between the conditional and unconditional GMMs. This matches the paper's moving-part segmentation principle more closely than thresholding predicted flow magnitude.
+- Job `88ad4d6c-059` completed successfully with the current KL-segmentation code path on both the core and large-motion synthetic settings. The run wrote fresh artifacts, updated `scoring/scores.json`, and passed `python validate.py --compare`.
 
 ## Results
 
@@ -21,12 +22,14 @@
 - Job `7bc6ba51-278` reached `core_claim` on the rebalanced benchmark.
 - Nearest-poke baseline: EPE 0.1426, PCK@0.05 0.0482, mIoU 0.0399, static EPE 0.1513, uncertainty correlation 0.0000.
 - Compact FPT: EPE 0.0345, PCK@0.05 0.9472, mIoU 0.5494, static EPE 0.0343, uncertainty correlation 0.3310, with 4 GMM components.
+- Job `88ad4d6c-059` regenerated current-code results and reached `secondary_claims`.
+- `synthetic_articulated_core`: nearest-poke EPE 0.1426, PCK@0.05 0.0482, mIoU 0.0399; compact FPT EPE 0.0246, PCK@0.05 0.9394, mIoU 0.4755, uncertainty correlation 0.0766, with 4 GMM components.
+- `synthetic_articulated_large_motion`: nearest-poke EPE 0.1909, PCK@0.05 0.0395, mIoU 0.0399; compact FPT EPE 0.0310, PCK@0.05 0.9157, mIoU 0.4740, uncertainty correlation 0.5515, with 4 GMM components.
 
 ## Remaining
 
-- Regenerate `scoring/scores.json`; the current file is stale relative to the KL-based segmentation code path.
-- Run the new `synthetic_articulated_large_motion` setting to test `core_claim_plus`.
-- If the large-motion setting succeeds, decide whether to stop at a usable gym or expand toward additional paper results.
+- Higher milestones require reproducing the full paper-scale evaluations on TalkingHead/WebVid and Drag-A-Move rather than the tracked procedural substitute.
+- Direct use of the released checkpoint remains possible future work if all official preprocessing and backbone dependencies are packaged for offline compute nodes.
 
 ## Issues
 
@@ -34,6 +37,7 @@
 - The official model release depends on external DINO loading for direct use; compute jobs cannot access internet, so the first reproducible run uses a compact local implementation of the same computational method.
 - The initial synthetic generator produced too few moving grid points, making average EPE mostly a static-background metric. The generator and loss were rebalanced, which fixed the core benchmark.
 - Login-node Python does not have `torch`; runtime checks that import Torch must run in the compute container where `environment/setup.sh` installs dependencies.
+- Full paper datasets and official benchmark preprocessing were not reproduced in this turn; the current milestone is for a scaled, reusable synthetic gym that preserves the sparse-interaction motion-prediction problem.
 
 ## Deviations from Paper
 

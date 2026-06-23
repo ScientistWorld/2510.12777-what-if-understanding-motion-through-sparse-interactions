@@ -1,8 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: submit
-gpus: 1
+action: done
+gpus: 0
 test: false
-milestone: none
-notes: "Continuation audit found stale scores predating the KL-based segmentation code. Submit full reproduction to regenerate core and large-motion scores for current code."
+milestone: secondary_claims
+notes: "Job 88ad4d6c-059 regenerated current-code scores and validate.py --compare passed. Compact FPT beats nearest-poke on core and large-motion synthetic settings, including KL segmentation and uncertainty metrics."
