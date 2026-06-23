@@ -12,6 +12,7 @@ cd /home/user
 
 OUTPUT_DIR="${OUTPUT_DIR:-outputs/fpt_synthetic}"
 EXPERIMENT="${EXPERIMENT:-synthetic_articulated_core}"
+METHOD_NAME="${METHOD_NAME:-compact_fpt}"
 
 python method/fpt_reproduction/run.py --output-dir "$OUTPUT_DIR" "$@"
-bash scripts/evaluate.sh "$OUTPUT_DIR" compact_fpt "$EXPERIMENT"
+bash scripts/evaluate.sh "$OUTPUT_DIR" "$METHOD_NAME" "$EXPERIMENT"

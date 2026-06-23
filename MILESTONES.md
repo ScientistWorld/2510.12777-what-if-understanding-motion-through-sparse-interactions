@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: core_claim_plus**
+**Current: secondary_claims**
 
 ## Progress Log
 
@@ -20,5 +20,10 @@
 - Patched the evaluator and `scripts/evaluate.sh` to put `/home/user` on Python's import path.
 - Resubmitting the full upstream-FPT reproduction job; no new score is claimed from the failed run.
 
+### [2026-06-23 04:08] - secondary_claims
+- Job `c7caf039-587` completed successfully with the active upstream-FPT wrapper on both synthetic articulated settings.
+- The method beat the nearest-poke baseline on overall EPE, PCK@0.05, mIoU, and uncertainty correlation while retaining the paper's GMM constraint metrics.
+- `python validate.py --compare` passed; the stricter continuation audit milestone is restored to `secondary_claims`.
+
 ## Stop Justification
-- Not stopped.
+- Stopping at `secondary_claims`: the reusable local gym is complete and validated, while higher milestones require full TalkingHead/WebVid and Drag-A-Move benchmark acquisition and preprocessing beyond this scaled reproduction.
