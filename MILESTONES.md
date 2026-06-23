@@ -22,4 +22,4 @@
 - Restored `secondary_claims`: the compact FPT supports sparse-poke motion prediction on the core setting, extends to a larger-motion setting, and evaluates secondary segmentation/uncertainty-style metrics.
 
 ## Stop Justification
-- Completed continuation audit and restored milestone `secondary_claims`.
+- Completed at milestone `secondary_claims`.
