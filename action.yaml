@@ -2,4 +2,4 @@ action: done
 gpus: 0
 milestone: secondary_claims
 test: false
-notes: "Core claim satisfied by the committed upstream-FPT reproduction: compact_fpt beats nearest_poke on synthetic core and large-motion EPE/PCK/mIoU/uncertainty with GMM outputs; train/test split scores are complete."
+notes: "Packaged fresh-clone downloads: verified public HF checkpoint URL and fixed data/downloads placeholder ignore rules."
