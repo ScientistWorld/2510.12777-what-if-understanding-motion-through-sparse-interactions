@@ -29,6 +29,20 @@ def std_from_dist(dist):
     return torch.sqrt(var).float()
 
 
+def monte_carlo_kl_score(conditional, unconditional, samples: int = 8) -> torch.Tensor:
+    """Estimate KL[p(f(q)|poke,image) || p(f(q)|image)] per query point.
+
+    The paper uses a matched-bound GMM approximation for moving-part
+    segmentation. This Monte Carlo estimate preserves the same computation:
+    segmentation is driven by how much the poke changes the predicted motion
+    distribution, not by thresholding a single flow prediction.
+    """
+    draws = conditional.sample((samples,))
+    cond_lp = conditional.log_prob(draws)
+    uncond_lp = unconditional.log_prob(draws)
+    return (cond_lp - uncond_lp).mean(dim=0).clamp_min(0.0).float()
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--output-dir", default="outputs/fpt_synthetic")
@@ -39,6 +53,8 @@ def main():
     ap.add_argument("--train-seed", type=int, default=100)
     ap.add_argument("--eval-seed", type=int, default=9000)
     ap.add_argument("--flow-scale", type=float, default=0.20)
+    ap.add_argument("--zero-poke-prob", type=float, default=0.25)
+    ap.add_argument("--kl-samples", type=int, default=8)
     args = ap.parse_args()
 
     out = Path(args.output_dir)
@@ -58,7 +74,12 @@ def main():
             train_iter = iter(loader(args.train_n, args.batch_size, seed=args.train_seed + step, shuffle=True, cfg=cfg))
             batch = next(train_iter)
         batch = {k: v.to(device) if torch.is_tensor(v) else v for k, v in batch.items()}
-        dist = model(batch["image"], batch["poke_pos"], batch["poke_flow"], batch["query_pos"])
+        poke_pos = batch["poke_pos"]
+        poke_flow = batch["poke_flow"]
+        if torch.rand((), device=device) < args.zero_poke_prob:
+            poke_pos = poke_pos[:, :0]
+            poke_flow = poke_flow[:, :0]
+        dist = model(batch["image"], poke_pos, poke_flow, batch["query_pos"])
         nll = -dist.log_prob(batch["query_flow"].double()).float()
         weight = batch.get("query_weight", torch.ones_like(nll)).float()
         loss = (nll * weight).sum() / weight.sum().clamp_min(1.0)
@@ -79,9 +100,10 @@ def main():
         for batch in loader(args.eval_n, args.batch_size, seed=args.eval_seed, shuffle=False, num_workers=2, cfg=cfg):
             batch = {k: v.to(device) if torch.is_tensor(v) else v for k, v in batch.items()}
             dist = model(batch["image"], batch["poke_pos"], batch["poke_flow"], batch["query_pos"])
+            uncond = model(batch["image"], batch["poke_pos"][:, :0], batch["poke_flow"][:, :0], batch["query_pos"])
             mean = mean_from_dist(dist)
             std = std_from_dist(dist)
-            seg_score = mean.norm(dim=-1)
+            seg_score = monte_carlo_kl_score(dist, uncond, samples=args.kl_samples)
             preds.append({
                 "pred_flow": mean.cpu(),
                 "pred_std": std.cpu(),

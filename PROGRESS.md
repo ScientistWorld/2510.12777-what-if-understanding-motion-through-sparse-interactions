@@ -9,6 +9,7 @@
 - Implemented a method-agnostic procedural articulated-motion dataset in `data/`, a nearest-poke baseline in `baseline/`, and artifact-based evaluation in `eval/`.
 - First GPU smoke job completed successfully: the compact FPT trained for 600 steps, produced prediction artifacts, wrote `scoring/scores.json`, and passed `validate.py --compare`.
 - Second GPU job completed successfully on the rebalanced synthetic benchmark and supports the core claim.
+- Updated the method artifact generation to use a distribution-change segmentation score: the trained FPT is evaluated once with the poke and once without pokes, then the per-query score estimates the KL divergence between the conditional and unconditional GMMs. This matches the paper's moving-part segmentation principle more closely than thresholding predicted flow magnitude.
 
 ## Results
 
@@ -23,13 +24,15 @@
 ## Remaining
 
 - Run the new `synthetic_articulated_large_motion` setting to test `core_claim_plus`.
-- If that succeeds, decide whether to stop at a usable gym or expand toward additional paper results.
+- Regenerate `scoring/scores.json` after the KL-based segmentation update and confirm that the core benchmark still supports `core_claim`.
+- If the large-motion setting succeeds, decide whether to stop at a usable gym or expand toward additional paper results.
 
 ## Issues
 
 - The paper's full DAM/TalkingHead evaluation data are not packaged with the paper release.
 - The official model release depends on external DINO loading for direct use; compute jobs cannot access internet, so the first reproducible run uses a compact local implementation of the same computational method.
 - The initial synthetic generator produced too few moving grid points, making average EPE mostly a static-background metric. The generator and loss were rebalanced, which fixed the core benchmark.
+- Login-node Python does not have `torch`; runtime checks that import Torch must run in the compute container where `environment/setup.sh` installs dependencies.
 
 ## Deviations from Paper
 
