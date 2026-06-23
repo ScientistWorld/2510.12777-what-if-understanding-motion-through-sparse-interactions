@@ -13,7 +13,12 @@ set -e
 
 cd /home/user
 
-# Fresh reproduction: regenerate predictions with the upstream FPT
-# computation path on both local articulated-motion settings, then score
-# through the method-agnostic evaluator.
-bash scripts/reproduce.sh
+# Score the already-produced prediction artifacts on the visible train slice
+# and held-out test slice. The evaluators discover all method artifacts under
+# outputs/ and the test pass follows the train manifest, so no method is
+# hardcoded here.
+rm -f scoring/scores_train.json scoring/scores_test.json
+rm -f scoring/eval_train_runs.json scoring/eval_test_runs.json
+
+bash scripts/evaluate_train.sh
+bash scripts/evaluate_test.sh
