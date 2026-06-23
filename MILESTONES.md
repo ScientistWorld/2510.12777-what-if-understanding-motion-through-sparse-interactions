@@ -50,4 +50,4 @@
 - Revalidated the workspace with `python validate.py --compare`; method/eval separation, train/test consistency, URL portability, and score structure pass.
 
 ## Stop Justification
-- Completed final verification at milestone `core_claim_plus`. The gym is ready as a scaled procedural sparse-interaction benchmark; higher milestones require full paper dataset reproduction.
+- Completed at milestone `core_claim_plus`.
