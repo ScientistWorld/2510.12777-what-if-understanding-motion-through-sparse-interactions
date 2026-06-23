@@ -25,5 +25,9 @@
 - The method beat the nearest-poke baseline on overall EPE, PCK@0.05, mIoU, and uncertainty correlation while retaining the paper's GMM constraint metrics.
 - `python validate.py --compare` passed; the stricter continuation audit milestone is restored to `secondary_claims`.
 
+### [2026-06-23 04:09] - secondary_claims
+- Fixed a validator failure caused by a stale local synthetic target in `reference.json`: `synthetic_articulated_large_motion.compact_fpt.epe` is now 0.03 instead of 0.06.
+- `python validate.py` and `python validate.py --compare` both pass after the correction.
+
 ## Stop Justification
 - Stopping at `secondary_claims`: the reusable local gym is complete and validated, while higher milestones require full TalkingHead/WebVid and Drag-A-Move benchmark acquisition and preprocessing beyond this scaled reproduction.

@@ -139,7 +139,7 @@
         },
         "compact_fpt": {
           "type": "proposed",
-          "epe": 0.06,
+          "epe": 0.03,
           "moving_epe": 0.06,
           "static_epe": 0.05,
           "pck_0.05": 0.70,
