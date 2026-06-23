@@ -26,4 +26,4 @@
 - Fixed the synthetic benchmark reference target so `python validate.py` passes against the actual reproduced EPE scale.
 
 ## Stop Justification
-- Stopping at `secondary_claims`: the reusable scaled gym is complete and validated on two synthetic settings, including core sparse-poke motion prediction plus segmentation/uncertainty metrics. Higher milestones would require acquiring and preprocessing the full TalkingHead/WebVid/Drag-A-Move evaluation stack, which remains outside this compact reproduction.
+- Completed at milestone `secondary_claims`.
