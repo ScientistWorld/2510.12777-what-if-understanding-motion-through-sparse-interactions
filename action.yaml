@@ -4,5 +4,5 @@
 action: submit
 gpus: 1
 test: false
-milestone: core_claim
-notes: "Regenerate baseline and compact FPT scores after switching moving-part segmentation to conditional-vs-unconditional GMM KL scoring; also run the large-motion setting to test core_claim_plus."
+milestone: none
+notes: "Continuation audit found stale scores predating the KL-based segmentation code. Submit full reproduction to regenerate core and large-motion scores for current code."

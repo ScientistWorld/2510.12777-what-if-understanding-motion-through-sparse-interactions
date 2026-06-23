@@ -2,6 +2,7 @@
 
 ## What Works
 
+- Continuation audit: the existing implementation is a scaled but recognizable Flow Poke Transformer reproduction, not a generic surrogate. The code contains sparse poke/query tokenization, image-conditioned transformer processing, query-causal masking, full-covariance GMM outputs, and NLL training.
 - Read the paper and identified the core algorithm: sparse poke/query tokens, image features, query-causal attention, image cross-attention, and full-covariance Gaussian-mixture flow prediction.
 - Cloned the official Flow Poke Transformer code release into `method/flow-poke-transformer`.
 - Downloaded the released open-set checkpoint into `data/downloads/flow_poke_open_set_base.pt`; `scripts/download.sh` includes the verified HuggingFace URL for fresh clones.
@@ -23,8 +24,8 @@
 
 ## Remaining
 
+- Regenerate `scoring/scores.json`; the current file is stale relative to the KL-based segmentation code path.
 - Run the new `synthetic_articulated_large_motion` setting to test `core_claim_plus`.
-- Regenerate `scoring/scores.json` after the KL-based segmentation update and confirm that the core benchmark still supports `core_claim`.
 - If the large-motion setting succeeds, decide whether to stop at a usable gym or expand toward additional paper results.
 
 ## Issues

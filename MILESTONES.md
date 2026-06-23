@@ -1,8 +1,13 @@
 # Reproduction Milestones
 
-**Current: core_claim**
+**Current: none**
 
 ## Progress Log
+
+### [2026-06-23 00:00] - none
+- Continuation audit reset the active milestone because current `scoring/scores.json` predates the KL-based segmentation code path.
+- Verified the implementation is still a real scaled FPT rather than a surrogate: sparse poke/query tokens, query-causal attention, image conditioning, NLL training, and full-covariance GMM outputs are present.
+- Preparing a compute job to regenerate scores for the current code before restoring `core_claim`.
 
 ### [2026-06-23 00:00] - core_claim
 - Preserved the existing `core_claim` milestone while improving the method artifact path.
@@ -14,4 +19,4 @@
 - Fixed the synthetic benchmark reference target so `python validate.py` passes against the actual reproduced EPE scale.
 
 ## Stop Justification
-- Not stopped; continuing from `core_claim` toward `core_claim_plus`.
+- Not stopped; current continuation is submitting verification work to restore and then exceed `core_claim`.
