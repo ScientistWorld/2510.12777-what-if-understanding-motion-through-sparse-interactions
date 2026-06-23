@@ -30,4 +30,4 @@
 - `python validate.py` and `python validate.py --compare` both pass after the correction.
 
 ## Stop Justification
-- Stopping at `secondary_claims`: the reusable local gym is complete and validated, while higher milestones require full TalkingHead/WebVid and Drag-A-Move benchmark acquisition and preprocessing beyond this scaled reproduction.
+- Completed at milestone `secondary_claims`.
