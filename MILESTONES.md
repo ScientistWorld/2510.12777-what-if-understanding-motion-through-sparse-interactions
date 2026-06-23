@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: secondary_claims**
+**Current: core_claim_plus**
 
 ## Progress Log
 
@@ -20,14 +20,19 @@
 - Patched the evaluator and `scripts/evaluate.sh` to put `/home/user` on Python's import path.
 - Resubmitting the full upstream-FPT reproduction job; no new score is claimed from the failed run.
 
-### [2026-06-23 04:08] - secondary_claims
+### [2026-06-23 04:08] - core_claim_plus
 - Job `c7caf039-587` completed successfully with the active upstream-FPT wrapper on both synthetic articulated settings.
 - The method beat the nearest-poke baseline on overall EPE, PCK@0.05, mIoU, and uncertainty correlation while retaining the paper's GMM constraint metrics.
-- `python validate.py --compare` passed; the stricter continuation audit milestone is restored to `secondary_claims`.
+- `python validate.py --compare` passed; this supports `core_claim_plus` on a scaled procedural benchmark, but not paper secondary claims on DAM/TalkingHead.
 
-### [2026-06-23 04:09] - secondary_claims
+### [2026-06-23 04:09] - core_claim_plus
 - Fixed a validator failure caused by a stale local synthetic target in `reference.json`: `synthetic_articulated_large_motion.compact_fpt.epe` is now 0.03 instead of 0.06.
 - `python validate.py` and `python validate.py --compare` both pass after the correction.
 
+### [2026-06-23 04:24] - core_claim_plus
+- Independent audit confirmed the active code implements recognizable Flow Poke Transformer computation: sparse poke/query tokens, image cross-attention, query masking, full-covariance GMM outputs, and NLL training.
+- Downgraded from the previous `secondary_claims` label because the scored reproduction uses procedural articulated data and a local patch image encoder rather than the paper's full DAM/TalkingHead/WebVid evaluations and DINOv2 setup.
+- Removed generated job, trajectory, and CUDA-cache artifacts from Git tracking and added explicit ignore rules for future runs.
+
 ## Stop Justification
-- Completed at milestone `secondary_claims`.
+- Completed at milestone `core_claim_plus`.

@@ -1,5 +1,5 @@
 action: done
 gpus: 0
-milestone: secondary_claims
+milestone: core_claim_plus
 test: false
-notes: "Packaged fresh-clone downloads: verified public HF checkpoint URL and fixed data/downloads placeholder ignore rules."
+notes: "Scaled upstream-FPT reproduction completed on core and large-motion procedural benchmarks; validation passes and generated runtime artifacts were removed from git tracking."
