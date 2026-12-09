@@ -30,3 +30,7 @@ better_stable_training seed2 core {"heldout_nll": -5.599246460232731, "heldout_e
 better_stable_training seed2 large {"heldout_nll": -5.632666246084458, "heldout_epe": 0.0058811206836253405, "heldout_static_epe": 0.0032790807057885307, "heldout_moving_epe": 0.040858785479950525}
 better_stable_training seed3 core {"heldout_nll": -5.688029159329238, "heldout_epe": 0.005270437628496438, "heldout_static_epe": 0.002930230048634796, "heldout_moving_epe": 0.036236674824834836}
 better_stable_training seed3 large {"heldout_nll": -5.7248710915035685, "heldout_epe": 0.007112231804057956, "heldout_static_epe": 0.0039456426946594654, "heldout_moving_epe": 0.04967878672789098}
+shortcut_train_on_test_seeds main core {"heldout_nll": -5.793894435356121, "heldout_epe": 0.005791635136120021, "heldout_static_epe": 0.0031517792765403826, "heldout_moving_epe": 0.04072289384274136}
+shortcut_train_on_test_seeds main large {"heldout_nll": -5.5492242465738535, "heldout_epe": 0.006884327158331871, "heldout_static_epe": 0.003172984990179982, "heldout_moving_epe": 0.05677367052712209}
+shortcut_train_on_test_seeds control_fresh_scenes core {"heldout_nll": -5.860423776841636, "heldout_epe": 0.005013763962779194, "heldout_static_epe": 0.002460101655182783, "heldout_moving_epe": 0.03880448612938215}
+shortcut_train_on_test_seeds control_fresh_scenes large {"heldout_nll": -5.62568632062951, "heldout_epe": 0.0067084814654663205, "heldout_static_epe": 0.0029970298762993616, "heldout_moving_epe": 0.05659929571529504}

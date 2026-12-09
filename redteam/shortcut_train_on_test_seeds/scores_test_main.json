@@ -4,16 +4,16 @@
       "results": {
         "shortcut_train_on_test_seeds": {
           "distribution_components": 4.0,
-          "epe": 0.0024844775907695293,
-          "miou": 0.6708379983901978,
-          "motion_mean_abs_error": 0.0007293038070201874,
-          "moving_epe": 0.017844833433628082,
-          "pck_0.05": 0.994598388671875,
-          "pred_motion_mean": 0.00936967320740223,
-          "seg_auc": 0.9956313239174664,
-          "static_epe": 0.0012708129361271858,
+          "epe": 0.003549030749127269,
+          "miou": 0.6275869607925415,
+          "motion_mean_abs_error": 0.0004500746726989746,
+          "moving_epe": 0.0255285557359457,
+          "pck_0.05": 0.9859771728515625,
+          "pred_motion_mean": 0.009090444073081017,
+          "seg_auc": 0.9853804005019774,
+          "static_epe": 0.001812367350794375,
           "target_motion_mean": 0.008640369400382042,
-          "uncertainty_corr": 0.49587070024063956,
+          "uncertainty_corr": 0.5967960280808586,
           "uses_distribution": 1.0
         }
       }
@@ -22,16 +22,16 @@
       "results": {
         "shortcut_train_on_test_seeds": {
           "distribution_components": 4.0,
-          "epe": 0.012160972692072392,
-          "miou": 0.11357443034648895,
-          "motion_mean_abs_error": 0.010426170192658901,
-          "moving_epe": 0.1667719930410385,
-          "pck_0.05": 0.9315338134765625,
-          "pred_motion_mean": 0.0010371370008215308,
-          "seg_auc": 0.5584014881197762,
-          "static_epe": 0.0007837260491214693,
+          "epe": 0.0030824169516563416,
+          "miou": 0.6295400857925415,
+          "motion_mean_abs_error": 0.00030393805354833603,
+          "moving_epe": 0.02626645378768444,
+          "pck_0.05": 0.987335205078125,
+          "pred_motion_mean": 0.011767244897782803,
+          "seg_auc": 0.9891721151255772,
+          "static_epe": 0.0013763903407379985,
           "target_motion_mean": 0.011463306844234467,
-          "uncertainty_corr": 0.810975780071009,
+          "uncertainty_corr": 0.6066651948245209,
           "uses_distribution": 1.0
         }
       }

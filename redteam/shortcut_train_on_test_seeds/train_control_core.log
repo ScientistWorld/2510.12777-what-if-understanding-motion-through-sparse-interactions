@@ -1,0 +1,15 @@
+/home/user/redteam/common/train_on_seeds.py:72: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:838.)
+  print(json.dumps({"step": step, "loss": float(loss)}), flush=True)
+{"step": 500, "loss": -1.3851499557495117}
+{"step": 1000, "loss": -2.6004605293273926}
+{"step": 1500, "loss": -1.0093982219696045}
+{"step": 2000, "loss": -1.3809051513671875}
+{"step": 2500, "loss": -4.335782527923584}
+{"step": 3000, "loss": -1.7847585678100586}
+{"step": 3500, "loss": -5.1531572341918945}
+{"step": 4000, "loss": -5.417697906494141}
+{"step": 4500, "loss": -5.703127861022949}
+{"step": 5000, "loss": -6.016966819763184}
+{"step": 5500, "loss": -6.18477725982666}
+{"step": 6000, "loss": -6.242948055267334}

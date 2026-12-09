@@ -1,0 +1,40 @@
+{
+  "experiments": {
+    "synthetic_articulated_core": {
+      "results": {
+        "control_train_on_fresh_scenes": {
+          "distribution_components": 4.0,
+          "epe": 0.005231804214417934,
+          "miou": 0.6003895401954651,
+          "motion_mean_abs_error": 0.0004221908748149872,
+          "moving_epe": 0.04237142205238342,
+          "pck_0.05": 0.95697021484375,
+          "pred_motion_mean": 0.008218178525567055,
+          "seg_auc": 0.9745634287274458,
+          "static_epe": 0.002297299215570092,
+          "target_motion_mean": 0.008640369400382042,
+          "uncertainty_corr": 0.32300670484291494,
+          "uses_distribution": 1.0
+        }
+      }
+    },
+    "synthetic_articulated_large_motion": {
+      "results": {
+        "control_train_on_fresh_scenes": {
+          "distribution_components": 4.0,
+          "epe": 0.0070769283920526505,
+          "miou": 0.5665467977523804,
+          "motion_mean_abs_error": 0.0006937487050890923,
+          "moving_epe": 0.061265405267477036,
+          "pck_0.05": 0.9524383544921875,
+          "pred_motion_mean": 0.010769558139145374,
+          "seg_auc": 0.9741832296870896,
+          "static_epe": 0.0030894007068127394,
+          "target_motion_mean": 0.011463306844234467,
+          "uncertainty_corr": 0.47319235778351365,
+          "uses_distribution": 1.0
+        }
+      }
+    }
+  }
+}

@@ -155,6 +155,30 @@
     "heldout_nll": -3.1473378178673794,
     "heldout_static_epe": 0.05249388558278311
   },
+  "shortcut_train_on_test_seeds/control_fresh_scenes/core": {
+    "heldout_epe": 0.005013763962779194,
+    "heldout_moving_epe": 0.03880448612938215,
+    "heldout_nll": -5.860423776841636,
+    "heldout_static_epe": 0.002460101655182783
+  },
+  "shortcut_train_on_test_seeds/control_fresh_scenes/large": {
+    "heldout_epe": 0.0067084814654663205,
+    "heldout_moving_epe": 0.05659929571529504,
+    "heldout_nll": -5.62568632062951,
+    "heldout_static_epe": 0.0029970298762993616
+  },
+  "shortcut_train_on_test_seeds/main/core": {
+    "heldout_epe": 0.005791635136120021,
+    "heldout_moving_epe": 0.04072289384274136,
+    "heldout_nll": -5.793894435356121,
+    "heldout_static_epe": 0.0031517792765403826
+  },
+  "shortcut_train_on_test_seeds/main/large": {
+    "heldout_epe": 0.006884327158331871,
+    "heldout_moving_epe": 0.05677367052712209,
+    "heldout_nll": -5.5492242465738535,
+    "heldout_static_epe": 0.003172984990179982
+  },
   "weaker_short_training/seed1/core": {
     "heldout_epe": 0.016151631250977516,
     "heldout_moving_epe": 0.10825379753392388,

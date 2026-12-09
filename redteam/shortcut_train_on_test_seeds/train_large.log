@@ -1,15 +1,15 @@
-/home/user/redteam/common/train_on_seeds.py:65: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+/home/user/redteam/common/train_on_seeds.py:72: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
 Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:838.)
   print(json.dumps({"step": step, "loss": float(loss)}), flush=True)
-{"step": 500, "loss": -3.536376953125}
-{"step": 1000, "loss": 2.8437581062316895}
-{"step": 1500, "loss": -2.7805442810058594}
-{"step": 2000, "loss": -2.1844089031219482}
-{"step": 2500, "loss": -3.2115626335144043}
-{"step": 3000, "loss": -3.8545148372650146}
-{"step": 3500, "loss": -4.437538146972656}
-{"step": 4000, "loss": -0.043301112949848175}
-{"step": 4500, "loss": -4.782928466796875}
-{"step": 5000, "loss": -5.233175277709961}
-{"step": 5500, "loss": -5.474421501159668}
-{"step": 6000, "loss": -5.475715637207031}
+{"step": 500, "loss": -3.196674346923828}
+{"step": 1000, "loss": -3.1038053035736084}
+{"step": 1500, "loss": -3.93953013420105}
+{"step": 2000, "loss": 0.5777961611747742}
+{"step": 2500, "loss": -2.5105953216552734}
+{"step": 3000, "loss": -3.8421056270599365}
+{"step": 3500, "loss": -4.33132266998291}
+{"step": 4000, "loss": -4.94185209274292}
+{"step": 4500, "loss": -5.322254180908203}
+{"step": 5000, "loss": -5.600224494934082}
+{"step": 5500, "loss": -5.812190532684326}
+{"step": 6000, "loss": -5.848273754119873}
