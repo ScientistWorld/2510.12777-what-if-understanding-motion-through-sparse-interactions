@@ -235,7 +235,10 @@ def main() -> None:
         sys.exit(f"no submissions found: expected {args.outputs_dir}/<name>/predict.sh")
     print(f"[{SPLIT}] scoring {len(submissions)} submission(s): {', '.join(n for n, _ in submissions)}", flush=True)
     report = {exp: {"results": {}, "diagnostics": {}} for exp in EXPERIMENTS}
-    with tempfile.TemporaryDirectory(prefix=f"eval_{SPLIT}_") as tmp:
+    # Work files live on the workspace disk: container /tmp can be a small tmpfs.
+    work_root = Path(os.environ.get("EVAL_WORKDIR", ROOT / "tmp"))
+    work_root.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix=f"eval_{SPLIT}_", dir=work_root) as tmp:
         tmp = Path(tmp)
         for exp, spec in EXPERIMENTS.items():
             inputs = build_inputs(spec)

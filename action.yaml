@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: true
 milestone: core_claim_plus
-notes: "Smoke test of the hardened gym at tiny scale (pool 4k scenes, 300-step reference): renders scenes, trains, runs baselines/variants/shortcuts through both evaluators, planted-score check, rank table. Outputs in redteam/v2/smoke/."
+notes: "Second smoke test at small scale (20k pool, 4000-step reference, parallel training lanes): checks the fixed evaluator work dir (container /tmp too small), that the model learns poke conditioning, calibration, and all submissions through both evaluators. Outputs in redteam/v2/smoke/."

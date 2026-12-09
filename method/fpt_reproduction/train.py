@@ -142,12 +142,15 @@ def main() -> None:
     ap.add_argument("--image-heads", type=int, default=4)
     ap.add_argument("--calib-scenes", type=int, default=192)
     ap.add_argument("--log-every", type=int, default=500)
+    ap.add_argument("--device", default="cuda", help="e.g. cuda:1 to train on the second GPU")
     ap.add_argument("--predict-extra", default="", help="extra flags baked into predict.sh")
     args = ap.parse_args()
 
     out = Path(args.out_dir)
     out.mkdir(parents=True, exist_ok=True)
-    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    device = torch.device(args.device if torch.cuda.is_available() else "cpu")
+    if device.type == "cuda":
+        torch.cuda.set_device(device)
     torch.manual_seed(args.seed)
     np.random.seed(args.seed)
     gen = torch.Generator(device=device)

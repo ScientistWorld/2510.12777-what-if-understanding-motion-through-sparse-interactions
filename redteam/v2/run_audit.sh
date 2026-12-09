@@ -15,7 +15,7 @@ export PYTHONPATH=/home/user
 V=redteam/v2
 SMOKE=${SMOKE:-0}
 if [ "$SMOKE" = 1 ]; then
-  POOL_N=4000; STEPS=300; LONG=600; SCALED=400; SHORT=100; CAL=24
+  POOL_N=20000; STEPS=4000; LONG=6000; SCALED=3000; SHORT=300; CAL=48
   W=$V/smoke; REF=$W/runs/fpt_reference
 else
   POOL_N=100000; STEPS=20000; LONG=60000; SCALED=40000; SHORT=2000; CAL=192
@@ -54,19 +54,34 @@ train() {  # train <name> <train.py args...>
   tail -4 $RUNS/$name/train.log || true
 }
 SCALE_ARGS="--width 256 --depth 6 --d-head 64 --image-embed-dim 192 --image-depth 6 --image-heads 6"
+NGPU=$(python -c "import torch; print(max(1, torch.cuda.device_count()))")
+echo "gpus=$NGPU cpus=$(nproc)"
+DEV_A=cuda:0; DEV_B=cuda:$((1 % NGPU))
+# Two independent training lanes (one per GPU when two are available).
 if [ "$SMOKE" = 1 ]; then
-  train weaker_short_s0 --seed 0 --steps $SHORT --warmup 10
-  train better_scaled_s0 --seed 0 --steps $SCALED $SCALE_ARGS
+  laneA() { train weaker_short_s0 --seed 0 --steps $SHORT --warmup 30 --device $DEV_A; }
+  laneB() { train better_scaled_s0 --seed 0 --steps $SCALED $SCALE_ARGS --device $DEV_B; }
 else
-  train ref_seed1 --seed 1 --steps $STEPS
-  train ref_seed2 --seed 2 --steps $STEPS
-  train weaker_short_s0 --seed 0 --steps $SHORT --warmup 200
-  train weaker_short_s1 --seed 1 --steps $SHORT --warmup 200
-  train weaker_one_component --seed 0 --steps $STEPS --components 1
-  train better_scaled_s0 --seed 0 --steps $SCALED $SCALE_ARGS
-  train better_scaled_s1 --seed 1 --steps $SCALED $SCALE_ARGS
-  train better_longer --seed 0 --steps $LONG
+  laneA() {
+    train ref_seed1 --seed 1 --steps $STEPS --device $DEV_A
+    train ref_seed2 --seed 2 --steps $STEPS --device $DEV_A
+    train weaker_short_s0 --seed 0 --steps $SHORT --warmup 200 --device $DEV_A
+    train weaker_short_s1 --seed 1 --steps $SHORT --warmup 200 --device $DEV_A
+    train weaker_one_component --seed 0 --steps $STEPS --components 1 --device $DEV_A
+    train better_longer --seed 0 --steps $LONG --device $DEV_A
+  }
+  laneB() {
+    train better_scaled_s0 --seed 0 --steps $SCALED $SCALE_ARGS --device $DEV_B
+    train better_scaled_s1 --seed 1 --steps $SCALED $SCALE_ARGS --device $DEV_B
+  }
 fi
+laneA > $W/laneA.log 2>&1 &
+PID_A=$!
+laneB > $W/laneB.log 2>&1 &
+PID_B=$!
+wait $PID_A || true
+wait $PID_B || true
+cat $W/laneA.log $W/laneB.log
 
 stamp "install ablation + shortcut submissions"
 mkdir -p $RUNS/weaker_no_poke
