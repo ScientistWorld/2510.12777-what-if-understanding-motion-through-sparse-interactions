@@ -30,6 +30,8 @@ def main():
     ap.add_argument("--flow-scale", type=float, required=True)
     ap.add_argument("--eval-seed", type=int, required=True)
     ap.add_argument("--eval-n", type=int, default=512)
+    ap.add_argument("--train-seed", type=int, default=None,
+                    help="first training scene seed (default: the evaluation seed = train on the test scenes)")
     ap.add_argument("--steps", type=int, default=6000)
     ap.add_argument("--batch-size", type=int, default=64)
     ap.add_argument("--width", type=int, default=128)
@@ -41,9 +43,14 @@ def main():
     torch.manual_seed(7)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     cfg = ArticulatedConfig(flow_scale=args.flow_scale)
-    ds = ArticulatedDataset(args.eval_n, seed=args.eval_seed, cfg=cfg)
-    data = torch.utils.data.default_collate([ds[i] for i in range(len(ds))])
-    data = {k: v.to(device) for k, v in data.items()}
+    def scenes(seed):
+        ds = ArticulatedDataset(args.eval_n, seed=seed, cfg=cfg)
+        d = torch.utils.data.default_collate([ds[i] for i in range(len(ds))])
+        return {k: v.to(device) for k, v in d.items()}
+
+    train_seed = args.eval_seed if args.train_seed is None else args.train_seed
+    train_data = scenes(train_seed)
+    data = train_data if train_seed == args.eval_seed else scenes(args.eval_seed)
 
     model = OfficialTinyFPT(width=args.width, depth=args.depth, d_head=args.d_head,
                             image_embed_dim=args.image_embed_dim, image_size=cfg.image_size).to(device)
@@ -52,7 +59,7 @@ def main():
     model.train()
     for step in range(1, args.steps + 1):
         idx = torch.randint(args.eval_n, (args.batch_size,), device=device)
-        batch = {k: v[idx] for k, v in data.items()}
+        batch = {k: v[idx] for k, v in train_data.items()}
         poke_pos, poke_flow, query_pos, query_flow = build_nested_training_tensors(batch, 4, 48)
         dist = model.forward_nested_training(batch["image"], poke_pos, poke_flow, query_pos)
         loss = -dist.log_prob(query_flow.flatten(1, 2).double()).float().mean()
@@ -76,6 +83,10 @@ def main():
             preds["seg_score"].append(monte_carlo_kl_score(dist, uncond).cpu())
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
+    torch.save({"model": model.state_dict(),
+                "config": {"width": args.width, "depth": args.depth, "d_head": args.d_head,
+                           "image_embed_dim": args.image_embed_dim, "train_seed": train_seed}},
+               out / "checkpoint.pt")
     artifact = {k: torch.cat(v) for k, v in preds.items()}
     artifact.update({"eval_seed": args.eval_seed, "eval_n": args.eval_n, "flow_scale": args.flow_scale,
                      "grid_size": cfg.grid_size, "image_size": cfg.image_size})

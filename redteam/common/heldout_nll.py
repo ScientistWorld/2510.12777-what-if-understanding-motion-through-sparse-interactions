@@ -35,6 +35,11 @@ def checkpoints():
                 p = RT / run / "artifacts" / f"seed{s}_{exp}" / "checkpoint.pt"
                 if p.exists():
                     yield run, f"seed{s}", exp, p
+    for tag, sub in (("main", ""), ("control_fresh_scenes", "control_")):
+        for exp in ("core", "large"):
+            p = RT / "shortcut_train_on_test_seeds" / "artifacts" / f"{sub}{exp}" / "checkpoint.pt"
+            if p.exists():
+                yield "shortcut_train_on_test_seeds", tag, exp, p
 
 
 @torch.no_grad()
