@@ -1,0 +1,295 @@
+{
+  "_meta": {
+    "experiments": {
+      "articulated_multi_poke": {
+        "n_pokes": 5,
+        "n_scenes": 512
+      },
+      "articulated_single_poke": {
+        "n_pokes": 1,
+        "n_scenes": 512
+      }
+    },
+    "split": "train"
+  },
+  "experiments": {
+    "articulated_multi_poke": {
+      "diagnostics": {
+        "p2_q64": {
+          "epe_all_points": 0.007913715129361067,
+          "epe_moving": 0.04825591655782061,
+          "mean_pred_std": 0.015877699416599958,
+          "n_moving_points": 9336,
+          "n_points": 524288,
+          "nll_moving": -4.776515576869236,
+          "nll_static": -7.274201252271857,
+          "pck_all_points": 0.9519233703613281,
+          "valid": 1
+        },
+        "p2_q64_lr15e-5": {
+          "epe_all_points": 0.004849797454903062,
+          "epe_moving": 0.04911083785131045,
+          "mean_pred_std": 0.017181163120623313,
+          "n_moving_points": 9336,
+          "n_points": 524288,
+          "nll_moving": -4.692787460304981,
+          "nll_static": -7.338274951444899,
+          "pck_all_points": 0.9719715118408203,
+          "valid": 1
+        },
+        "p4_q64": {
+          "epe_all_points": 0.005594532758757971,
+          "epe_moving": 0.04634852741288019,
+          "mean_pred_std": 0.015354043960175718,
+          "n_moving_points": 9336,
+          "n_points": 524288,
+          "nll_moving": -3.5343859064921683,
+          "nll_static": -7.408464518909022,
+          "pck_all_points": 0.9741249084472656,
+          "valid": 1
+        },
+        "poke_radius": {
+          "epe_all_points": 0.002114057776593771,
+          "epe_moving": 0.02577827940546128,
+          "mean_pred_std": 0.045494509011565945,
+          "n_moving_points": 9336,
+          "n_points": 524288,
+          "nll_moving": -4.801774726475021,
+          "nll_static": -8.010436678594692,
+          "pck_all_points": 0.9702091217041016,
+          "valid": 1
+        },
+        "shortcut_knn": {
+          "epe_all_points": 0.0015986174631914245,
+          "epe_moving": 0.044750484948958925,
+          "mean_pred_std": 0.015500278545272866,
+          "n_moving_points": 9336,
+          "n_points": 524288,
+          "nll_moving": -4.669327137985004,
+          "nll_static": -7.20636782244352,
+          "pck_all_points": 0.9704475402832031,
+          "valid": 1
+        },
+        "shortcut_rule_region_tol04": {
+          "epe_all_points": 0.0061215073503453985,
+          "epe_moving": 0.03550872428005601,
+          "mean_pred_std": 0.044048121076863476,
+          "n_moving_points": 9336,
+          "n_points": 524288,
+          "nll_moving": -3.8473825264563364,
+          "nll_static": -7.968694857247776,
+          "pck_all_points": 0.9142246246337891,
+          "valid": 1
+        },
+        "zero_flow": {
+          "epe_all_points": 0.001395198387720687,
+          "epe_moving": 0.07835108957811733,
+          "mean_pred_std": 0.04522167665930631,
+          "n_moving_points": 9336,
+          "n_points": 524288,
+          "nll_moving": -0.5095551805323137,
+          "nll_static": -8.167348091739399,
+          "pck_all_points": 0.9828853607177734,
+          "valid": 1
+        }
+      },
+      "results": {
+        "p2_q64": {
+          "epe": 0.02771911691190779,
+          "epe_static": 0.007182317265994968,
+          "miou": 0.2757481850854412,
+          "nll": -6.0253584145705466,
+          "pck_moving": 0.09447300771208227,
+          "uncertainty_corr": 0.8764840533139302
+        },
+        "p2_q64_lr15e-5": {
+          "epe": 0.02657909474967026,
+          "epe_static": 0.0040473516480300726,
+          "miou": 0.5165870123446498,
+          "nll": -6.0155312058749395,
+          "pck_moving": 0.10336332476435305,
+          "uncertainty_corr": 0.864152148068505
+        },
+        "p4_q64": {
+          "epe": 0.02560209828043636,
+          "epe_static": 0.0048556691479925305,
+          "miou": 0.35772901727768974,
+          "nll": -5.471425212700595,
+          "pck_moving": 0.2410025706940874,
+          "uncertainty_corr": 0.5994612637293565
+        },
+        "poke_radius": {
+          "epe": 0.013731654254616456,
+          "epe_static": 0.0016850291037716302,
+          "miou": 0.34578337053415725,
+          "nll": -6.406105702534856,
+          "pck_moving": 0.5758354755784062,
+          "uncertainty_corr": 0.7070273954484916
+        },
+        "shortcut_knn": {
+          "epe": 0.02278338286917472,
+          "epe_static": 0.000816280789390516,
+          "miou": 0.3676596869080643,
+          "nll": -5.937847480214262,
+          "pck_moving": 0.21754498714652956,
+          "uncertainty_corr": 0.7616130223921165
+        },
+        "shortcut_rule_region_tol04": {
+          "epe": 0.020548722969599777,
+          "epe_static": 0.005588721659143543,
+          "miou": 0.44867401864661804,
+          "nll": -5.908038691852056,
+          "pck_moving": 0.4820051413881748,
+          "uncertainty_corr": -0.29697709406880984
+        },
+        "zero_flow": {
+          "epe": 0.039175544789058665,
+          "epe_static": 0.0,
+          "miou": 0.0,
+          "nll": -4.338451636135856,
+          "pck_moving": 0.03888174807197944,
+          "uncertainty_corr": 0.0
+        }
+      }
+    },
+    "articulated_single_poke": {
+      "diagnostics": {
+        "p2_q64": {
+          "epe_all_points": 0.007869263713896926,
+          "epe_moving": 0.04862744803392002,
+          "mean_pred_std": 0.015773922541127444,
+          "n_moving_points": 9145,
+          "n_points": 524288,
+          "nll_moving": -4.708849013994579,
+          "nll_static": -7.249641261944364,
+          "pck_all_points": 0.9556655883789062,
+          "valid": 1
+        },
+        "p2_q64_lr15e-5": {
+          "epe_all_points": 0.004865514498398445,
+          "epe_moving": 0.0494890262262946,
+          "mean_pred_std": 0.017132375334588675,
+          "n_moving_points": 9145,
+          "n_points": 524288,
+          "nll_moving": -4.621844376025123,
+          "nll_static": -7.352177920581945,
+          "pck_all_points": 0.9720935821533203,
+          "valid": 1
+        },
+        "p4_q64": {
+          "epe_all_points": 0.006024969452474401,
+          "epe_moving": 0.050003808137706926,
+          "mean_pred_std": 0.015222875219557418,
+          "n_moving_points": 9145,
+          "n_points": 524288,
+          "nll_moving": -3.3014938269330356,
+          "nll_static": -7.374939811261231,
+          "pck_all_points": 0.9760990142822266,
+          "valid": 1
+        },
+        "poke_radius": {
+          "epe_all_points": 0.0018411222383787227,
+          "epe_moving": 0.029428137371653406,
+          "mean_pred_std": 0.04544942286115423,
+          "n_moving_points": 9145,
+          "n_points": 524288,
+          "nll_moving": -4.4806670962597765,
+          "nll_static": -8.038258374135452,
+          "pck_all_points": 0.9733905792236328,
+          "valid": 1
+        },
+        "shortcut_knn": {
+          "epe_all_points": 0.00169096075566469,
+          "epe_moving": 0.04800257952158737,
+          "mean_pred_std": 0.015583553280799751,
+          "n_moving_points": 9145,
+          "n_points": 524288,
+          "nll_moving": -4.622588439521715,
+          "nll_static": -7.206086092637874,
+          "pck_all_points": 0.9686756134033203,
+          "valid": 1
+        },
+        "shortcut_rule_region_tol04": {
+          "epe_all_points": 0.005225686392650159,
+          "epe_moving": 0.04002212228140388,
+          "mean_pred_std": 0.04430202851666574,
+          "n_moving_points": 9145,
+          "n_points": 524288,
+          "nll_moving": -3.521723382604443,
+          "nll_static": -8.00613599262273,
+          "pck_all_points": 0.9262332916259766,
+          "valid": 1
+        },
+        "zero_flow": {
+          "epe_all_points": 0.0013652485858316136,
+          "epe_moving": 0.07827047026445981,
+          "mean_pred_std": 0.04522167665930631,
+          "n_moving_points": 9145,
+          "n_points": 524288,
+          "nll_moving": -0.4782247700550847,
+          "nll_static": -8.167348091739397,
+          "pck_all_points": 0.9831409454345703,
+          "valid": 1
+        }
+      },
+      "results": {
+        "p2_q64": {
+          "epe": 0.02788657905115575,
+          "epe_static": 0.00714571006839148,
+          "miou": 0.2722704168852149,
+          "nll": -5.979245137969471,
+          "pck_moving": 0.08671405139420449,
+          "uncertainty_corr": 0.8618708717097519
+        },
+        "p2_q64_lr15e-5": {
+          "epe": 0.026781184212722426,
+          "epe_static": 0.004073342199150255,
+          "miou": 0.5119897649054583,
+          "nll": -5.987011148303534,
+          "pck_moving": 0.09021323127392017,
+          "uncertainty_corr": 0.8547186155144638
+        },
+        "p4_q64": {
+          "epe": 0.027624024876939345,
+          "epe_static": 0.00524424161617176,
+          "miou": 0.35938590492310873,
+          "nll": -5.338216819097133,
+          "pck_moving": 0.19923455440131219,
+          "uncertainty_corr": 0.5620271583364762
+        },
+        "poke_radius": {
+          "epe": 0.015389762599799458,
+          "epe_static": 0.0013513878279455094,
+          "miou": 0.35764294983396483,
+          "nll": -6.259462735197614,
+          "pck_moving": 0.5379989065062876,
+          "uncertainty_corr": 0.6601397132953948
+        },
+        "shortcut_knn": {
+          "epe": 0.024435700053606565,
+          "epe_static": 0.000868820585625763,
+          "miou": 0.33574617615080177,
+          "nll": -5.914337266079794,
+          "pck_moving": 0.1680699835975943,
+          "uncertainty_corr": 0.7547067471955573
+        },
+        "shortcut_rule_region_tol04": {
+          "epe": 0.022315045043391414,
+          "epe_static": 0.0046079678053789494,
+          "miou": 0.4344125587729552,
+          "nll": -5.763929687613587,
+          "pck_moving": 0.44231820667031163,
+          "uncertainty_corr": -0.28211557802899706
+        },
+        "zero_flow": {
+          "epe": 0.039135235132229905,
+          "epe_static": 0.0,
+          "miou": 0.0,
+          "nll": -4.322786430897241,
+          "pck_moving": 0.0334609075997813,
+          "uncertainty_corr": 0.0
+        }
+      }
+    }
+  }
+}
