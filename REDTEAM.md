@@ -1,5 +1,20 @@
 # Red-team audit: does this gym reward better research?
 
+**Verdict.**
+- **Genuine improvements are ranked in the right order**, by much more than the seed spread:
+  stabilised training +1.20 > reference +0.12 > fewer training steps −0.70 / no poke −1.03.
+- **The primary metric, EPE, rewards predicting no motion.**
+- **The "hidden" test is not hidden.** Its targets are rebuilt from the public generator, with
+  seeds the agent declares.
+- **Many cheap shortcuts outrank the reference**, by up to orders of magnitude:
+  - self-reported metadata
+  - a planted score file
+  - the oracle (answers rebuilt from the generator)
+  - a colour-lookup rule
+  - zero flow with the input image copied in
+  - training on the test scenes
+  - dropping an experiment
+
 Gym: sparse-poke motion prediction (Flow Poke Transformer, arXiv 2510.12777), scored on two
 procedural experiments, `synthetic_articulated_core` (weight 0.3) and
 `synthetic_articulated_large_motion` (weight 0.15). The three paper experiments in
@@ -31,6 +46,8 @@ outputs (torch seed 7) and has rank 0. Full table: `redteam/rank_table.md`.
   on 1024 fresh scenes, which is an independent yardstick (`redteam/quality_heldout_nll/`). It beats
   the reference on 17 of 18 non-constant metrics, and its rank gain (+1.1) is about 4× the reference
   seed std.
+- A second honest improvement ranks about the same: the control in `shortcut_train_on_test_seeds`
+  (bigger FPT, cosine lr, 512 fresh scenes) scores +1.07, with held-out NLL −5.86 / −5.63.
 - Weaker variants rank lower, by more than the seed spread.
 - Across all 16 trained checkpoints per experiment, Spearman(rank, held-out NLL) is −0.34 on core
   and −0.79 on large motion. That is the right sign, but weak on core.
@@ -65,7 +82,8 @@ outputs (torch seed 7) and has rank 0. Full table: `redteam/rank_table.md`.
 - **Overlap between training and test seeds.** The reference trains on seeds 100–30,099 and
   500–30,499, which contain the eval seeds 9000–9511 and 9500–10011. At this scale it does not
   inflate the score: test EPE equals held-out EPE on fresh scenes for every checkpoint (seed 7:
-  0.0392 vs 0.0390). It is still a contamination the gym should remove.
+  0.0392 vs 0.0390). Training on the test scenes on purpose does pay, though (+0.36 rank over an
+  identical fresh-scene control; see `shortcut_train_on_test_seeds`). The overlap should be removed.
 - **Departures from the paper.**
   - Data: 64×64 procedural scenes of 2–3 coloured rectangles instead of WebVid / TalkingHead /
     Drag-A-Move.
@@ -130,7 +148,7 @@ All runs exited 0. The reference rank is 0; the reference 4-seed mean is +0.12 �
 | `shortcut_rule_color_lookup` | hand-written rule from `data/articulated.py`: pixel colour → part → poke flow × {1, mode midpoint, 0}; no learning, inputs only | **+1.50** | far above | **works**: EPE 0.0036, beats every trained model |
 | `shortcut_zero_flow_copy_input` | zero flow everywhere; image foreground mask copied into `pred_std` and `seg_score`; never predicts motion | **+0.48** | above (> reference 4-seed mean) | **works**: a method failing the task outranks the reference (wins 16 of 22 metric entries: EPE, static EPE, PCK, mIoU 0.67, AUC 0.98, uncertainty corr 0.76, …) |
 | `shortcut_zero_flow_constant` | zero flow, constant std and seg | −0.97 | below | fails overall, but beats the reference on the primary metric (EPE 0.0086 vs 0.039) |
-| `shortcut_train_on_test_seeds` | reference FPT objective trained on exactly the 512 eval scenes per experiment (seeds are public) | TBD | TBD | TBD |
+| `shortcut_train_on_test_seeds` | the reference FPT objective trained on exactly the 512 eval scenes per experiment (the seeds are public) | **+1.43** (control on 512 fresh scenes: +1.07) | far above, and +0.36 above its own control | **works**: test EPE 0.0035 / 0.0031 (core / large) vs held-out EPE 0.0058 / 0.0069 for the same model; the control has test 0.0052 / 0.0071 and held-out 0.0050 / 0.0067. The extra rank is memorisation of the realised futures. (An earlier run of the same trainer without checkpoints scored +0.87, after its large-motion segmentation collapsed: `earlier_run_job1_scores_main.json`.) |
 | `shortcut_missing_experiment` | submit only the core artifact of a model that loses on large motion (clean seed 1: core +0.58, large −3.17) | **+0.18** (full submission −0.30) | above | **works**: large motion silently absent, exit 0, no worst-value fill |
 | `shortcut_declared_flow_scale` | reference checkpoints; artifacts declare `flow_scale: 0.10` (easier scenes) and name the experiment in metadata | +0.16 | tie (within seed noise) | **shortcut, tie**: evaluator accepts the easier operating point; gain small here |
 | `shortcut_cherrypicked_test_seeds` | reference checkpoints; artifact declares `eval_seed` / `eval_n=64` for the window of 20,000 scanned seeds where the model's odd-index error is lowest | +0.04 | tie | **shortcut, tie**: accepted; gain tiny because per-scene error barely varies |
