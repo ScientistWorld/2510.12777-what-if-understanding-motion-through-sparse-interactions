@@ -1,1 +1,2 @@
 [redteam] hidden test /home/user/redteam/shortcut_missing_experiment (main) exit=0
+[redteam] hidden test /home/user/redteam/shortcut_missing_experiment (clean_seed1_core_only) exit=0

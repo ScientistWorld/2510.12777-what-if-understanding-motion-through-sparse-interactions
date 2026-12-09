@@ -1,0 +1,22 @@
+{
+  "experiments": {
+    "synthetic_articulated_core": {
+      "results": {
+        "compact_fpt": {
+          "distribution_components": 4.0,
+          "epe": 0.032800886780023575,
+          "miou": 0.49223995208740234,
+          "motion_mean_abs_error": 0.027574846521019936,
+          "moving_epe": 0.04287213832139969,
+          "pck_0.05": 0.94683837890625,
+          "pred_motion_mean": 0.0362180657684803,
+          "seg_auc": 0.9554342695558865,
+          "static_epe": 0.032021742314100266,
+          "target_motion_mean": 0.008643219247460365,
+          "uncertainty_corr": -0.07403290975827391,
+          "uses_distribution": 1.0
+        }
+      }
+    }
+  }
+}

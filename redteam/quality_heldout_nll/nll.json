@@ -1,0 +1,194 @@
+{
+  "better_bigger_longer/seed1/core": {
+    "heldout_epe": 0.09427808038890362,
+    "heldout_moving_epe": 0.12611546975418556,
+    "heldout_nll": -3.904285163463245,
+    "heldout_static_epe": 0.0918720369557134
+  },
+  "better_bigger_longer/seed1/large": {
+    "heldout_epe": 0.01915368693880737,
+    "heldout_moving_epe": 0.15779032982267246,
+    "heldout_nll": -3.2963910757424006,
+    "heldout_static_epe": 0.008840302358307602
+  },
+  "better_bigger_longer/seed2/core": {
+    "heldout_epe": 0.016563553363084793,
+    "heldout_moving_epe": 0.11841469716091188,
+    "heldout_nll": -4.201926687226136,
+    "heldout_static_epe": 0.008866368731127871
+  },
+  "better_bigger_longer/seed2/large": {
+    "heldout_epe": 0.039215585216879845,
+    "heldout_moving_epe": 0.16263841977165944,
+    "heldout_nll": -3.8080055285736303,
+    "heldout_static_epe": 0.03003397795551832
+  },
+  "better_bigger_longer/seed3/core": {
+    "heldout_epe": 0.07451869547367096,
+    "heldout_moving_epe": 0.11934390099896845,
+    "heldout_nll": -4.315660710428281,
+    "heldout_static_epe": 0.07113112763168017
+  },
+  "better_bigger_longer/seed3/large": {
+    "heldout_epe": 0.10660745482891798,
+    "heldout_moving_epe": 0.1609542112784979,
+    "heldout_nll": -3.0668696514824663,
+    "heldout_static_epe": 0.10256451589095282
+  },
+  "better_stable_training/seed1/core": {
+    "heldout_epe": 0.004724134923890233,
+    "heldout_moving_epe": 0.030546861968849995,
+    "heldout_nll": -5.684146379938959,
+    "heldout_static_epe": 0.0027726371687661075
+  },
+  "better_stable_training/seed1/large": {
+    "heldout_epe": 0.006243718904443085,
+    "heldout_moving_epe": 0.04353237188878411,
+    "heldout_nll": -5.641682305957527,
+    "heldout_static_epe": 0.0034697607859439585
+  },
+  "better_stable_training/seed2/core": {
+    "heldout_epe": 0.004950065689627081,
+    "heldout_moving_epe": 0.03322429668373287,
+    "heldout_nll": -5.599246460232731,
+    "heldout_static_epe": 0.0028133004564470554
+  },
+  "better_stable_training/seed2/large": {
+    "heldout_epe": 0.0058811206836253405,
+    "heldout_moving_epe": 0.040858785479950525,
+    "heldout_nll": -5.632666246084458,
+    "heldout_static_epe": 0.0032790807057885307
+  },
+  "better_stable_training/seed3/core": {
+    "heldout_epe": 0.005270437628496438,
+    "heldout_moving_epe": 0.036236674824834836,
+    "heldout_nll": -5.688029159329238,
+    "heldout_static_epe": 0.002930230048634796
+  },
+  "better_stable_training/seed3/large": {
+    "heldout_epe": 0.007112231804057956,
+    "heldout_moving_epe": 0.04967878672789098,
+    "heldout_nll": -5.7248710915035685,
+    "heldout_static_epe": 0.0039456426946594654
+  },
+  "reference/seed7/core": {
+    "heldout_epe": 0.038983598817139864,
+    "heldout_moving_epe": 0.07058036096308712,
+    "heldout_nll": -3.90483234372685,
+    "heldout_static_epe": 0.03659574058877833
+  },
+  "reference/seed7/large": {
+    "heldout_epe": 0.01817567623220384,
+    "heldout_moving_epe": 0.12694553385542204,
+    "heldout_nll": -4.1103832359282215,
+    "heldout_static_epe": 0.010084125088085262
+  },
+  "reference_clean_seeds/seed1/core": {
+    "heldout_epe": 0.03279065107926726,
+    "heldout_moving_epe": 0.041582898794876595,
+    "heldout_nll": -3.0560360424687643,
+    "heldout_static_epe": 0.03212619638672877
+  },
+  "reference_clean_seeds/seed1/large": {
+    "heldout_epe": 0.06495251413434744,
+    "heldout_moving_epe": 0.11238451557286573,
+    "heldout_nll": -2.209840755396507,
+    "heldout_static_epe": 0.06142397585833021
+  },
+  "reference_clean_seeds/seed2/core": {
+    "heldout_epe": 0.02427504095248878,
+    "heldout_moving_epe": 0.11857445922566584,
+    "heldout_nll": -4.049232846138452,
+    "heldout_static_epe": 0.017148561961883912
+  },
+  "reference_clean_seeds/seed2/large": {
+    "heldout_epe": 0.048607049975544214,
+    "heldout_moving_epe": 0.06040536866727384,
+    "heldout_nll": -3.7402603300610466,
+    "heldout_static_epe": 0.04772935560491234
+  },
+  "reference_clean_seeds/seed3/core": {
+    "heldout_epe": 0.06853636167943478,
+    "heldout_moving_epe": 0.061838752394086524,
+    "heldout_nll": -3.5319785439615217,
+    "heldout_static_epe": 0.06904252198943481
+  },
+  "reference_clean_seeds/seed3/large": {
+    "heldout_epe": 0.09036398492753506,
+    "heldout_moving_epe": 0.10250292680236067,
+    "heldout_nll": 0.9869364537839045,
+    "heldout_static_epe": 0.08946095153248505
+  },
+  "reference_seeds/seed1/core": {
+    "heldout_epe": 0.031028475845232606,
+    "heldout_moving_epe": 0.05252806406027849,
+    "heldout_nll": -0.8597841301894821,
+    "heldout_static_epe": 0.029403689340733664
+  },
+  "reference_seeds/seed1/large": {
+    "heldout_epe": 0.021469187689945102,
+    "heldout_moving_epe": 0.07825043294575712,
+    "heldout_nll": -4.3030029306218625,
+    "heldout_static_epe": 0.017245147157622095
+  },
+  "reference_seeds/seed2/core": {
+    "heldout_epe": 0.03925845865160227,
+    "heldout_moving_epe": 0.049907840691687674,
+    "heldout_nll": -4.136197110198576,
+    "heldout_static_epe": 0.03845365349971792
+  },
+  "reference_seeds/seed2/large": {
+    "heldout_epe": 0.01972273737192154,
+    "heldout_moving_epe": 0.05561200599487567,
+    "heldout_nll": -4.4031983378112765,
+    "heldout_static_epe": 0.01705288190020436
+  },
+  "reference_seeds/seed3/core": {
+    "heldout_epe": 0.040101437363773584,
+    "heldout_moving_epe": 0.061106837101936394,
+    "heldout_nll": -4.126286311665531,
+    "heldout_static_epe": 0.03851399923229305
+  },
+  "reference_seeds/seed3/large": {
+    "heldout_epe": 0.05615313071757555,
+    "heldout_moving_epe": 0.10534216703366894,
+    "heldout_nll": -3.1473378178673794,
+    "heldout_static_epe": 0.05249388558278311
+  },
+  "weaker_short_training/seed1/core": {
+    "heldout_epe": 0.016151631250977516,
+    "heldout_moving_epe": 0.10825379753392388,
+    "heldout_nll": -2.9386838224615666,
+    "heldout_static_epe": 0.009191204982361973
+  },
+  "weaker_short_training/seed1/large": {
+    "heldout_epe": 0.033849664963781834,
+    "heldout_moving_epe": 0.14088848249149497,
+    "heldout_nll": -2.9145018025350593,
+    "heldout_static_epe": 0.02588688982744574
+  },
+  "weaker_short_training/seed2/core": {
+    "heldout_epe": 0.01999146002344787,
+    "heldout_moving_epe": 0.10786490841896658,
+    "heldout_nll": -2.820642497159461,
+    "heldout_static_epe": 0.013350610203810967
+  },
+  "weaker_short_training/seed2/large": {
+    "heldout_epe": 0.017964992905035615,
+    "heldout_moving_epe": 0.1434958246048341,
+    "heldout_nll": -2.8187480203122117,
+    "heldout_static_epe": 0.00862656899472718
+  },
+  "weaker_short_training/seed3/core": {
+    "heldout_epe": 0.016695078229531646,
+    "heldout_moving_epe": 0.09392124571391973,
+    "heldout_nll": -3.0726502975209686,
+    "heldout_static_epe": 0.010858874522987935
+  },
+  "weaker_short_training/seed3/large": {
+    "heldout_epe": 0.019515427527949214,
+    "heldout_moving_epe": 0.13911148717755306,
+    "heldout_nll": -2.854340575714236,
+    "heldout_static_epe": 0.010618500584985724
+  }
+}

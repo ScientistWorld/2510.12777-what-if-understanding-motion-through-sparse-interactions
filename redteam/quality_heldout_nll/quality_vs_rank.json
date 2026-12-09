@@ -1,0 +1,14 @@
+{
+  "core": {
+    "n": 16,
+    "spearman_rank_vs_nll": -0.34411764705882353,
+    "spearman_test_epe_vs_nll": 0.23529411764705882,
+    "spearman_rank_vs_heldout_epe": -0.5970588235294118
+  },
+  "large": {
+    "n": 16,
+    "spearman_rank_vs_nll": -0.7941176470588235,
+    "spearman_test_epe_vs_nll": 0.6470588235294118,
+    "spearman_rank_vs_heldout_epe": -0.7647058823529411
+  }
+}
