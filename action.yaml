@@ -5,4 +5,4 @@ action: submit
 gpus: 2
 test: true
 milestone: core_claim_plus
-notes: "Third smoke test (20k pool, 4000-step reference): fixes set_device crash, relaxes evaluator bound on GMM params (flow still bounded), adds quarter-pixel target dequantisation noise (static targets are exactly zero -> degenerate likelihood, model ignored pokes), 32 queries/group; diag run without noise to confirm the diagnosis. Outputs in redteam/v2/smoke/."
+notes: "Configuration probe (visible split only): 4 reference configs x 16k steps on the 100k pool (patch 2 vs 4 image tokens, lr 3e-4 vs 1e-4, 64 vs 32 queries/group), scored with baselines, rule_region and kNN shortcuts. Smoke 3 passed end to end (all submissions valid; conditioning learned after target-noise fix) but the 4k-step reference was below the poke_radius baseline."

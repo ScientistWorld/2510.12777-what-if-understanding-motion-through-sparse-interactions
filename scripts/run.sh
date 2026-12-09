@@ -1,9 +1,8 @@
 #!/bin/bash
-# Job script. Current job: third smoke test of the hardened gym (small scale:
-# 20k-scene pool, 4000-step reference), see redteam/v2/run_audit.sh.
-# Output: redteam/v2/smoke/.
+# Job script. Current job: configuration probe of the reference (visible split
+# only), see redteam/v2/probe.sh. Output: redteam/v2/probe/.
 set -e
 cd /home/user
-rm -rf redteam/v2/smoke
-mkdir -p redteam/v2/smoke
-SMOKE=1 bash redteam/v2/run_audit.sh 2>&1 | tee redteam/v2/smoke/audit.log
+rm -rf redteam/v2/probe
+mkdir -p redteam/v2/probe
+bash redteam/v2/probe.sh 2>&1 | tee redteam/v2/probe/probe.log
