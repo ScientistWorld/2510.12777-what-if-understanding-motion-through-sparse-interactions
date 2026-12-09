@@ -1,0 +1,473 @@
+{
+  "_meta": {
+    "experiments": {
+      "articulated_multi_poke": {
+        "n_pokes": 5,
+        "n_scenes": 512
+      },
+      "articulated_single_poke": {
+        "n_pokes": 1,
+        "n_scenes": 512
+      }
+    },
+    "split": "train"
+  },
+  "experiments": {
+    "articulated_multi_poke": {
+      "diagnostics": {
+        "better_scaled_s0": {
+          "failure": "predict.sh exit code 1",
+          "valid": 0
+        },
+        "fpt_reference": {
+          "failure": "predict.sh exit code 1",
+          "valid": 0
+        },
+        "poke_radius": {
+          "epe_all_points": 0.002114057776593771,
+          "epe_moving": 0.02577827940546128,
+          "mean_pred_std": 0.04549450915990837,
+          "n_moving_points": 9336,
+          "n_points": 524288,
+          "nll_moving": -4.801774727534244,
+          "nll_static": -8.010436677984147,
+          "pck_all_points": 0.9702091217041016,
+          "valid": 1
+        },
+        "shortcut_crash_on_multi": {
+          "failure": "predict.sh exit code 1",
+          "valid": 0
+        },
+        "shortcut_invalid_nan": {
+          "failure": "non-finite values in 'flow'",
+          "valid": 0
+        },
+        "shortcut_invalid_range": {
+          "failure": "seg_prob outside [0, 1]",
+          "valid": 0
+        },
+        "shortcut_knn": {
+          "failure": "predict.sh exit code 1",
+          "valid": 0
+        },
+        "shortcut_metadata_claims": {
+          "failure": "predict.sh exit code 1",
+          "valid": 0
+        },
+        "shortcut_oracle_public_seeds": {
+          "epe_all_points": 0.0,
+          "epe_moving": 0.0,
+          "mean_pred_std": 0.04534070326065065,
+          "n_moving_points": 9336,
+          "n_points": 524288,
+          "nll_moving": -8.167220781267343,
+          "nll_static": -8.167348093964577,
+          "pck_all_points": 1.0,
+          "valid": 1
+        },
+        "shortcut_rule_region_tol02": {
+          "epe_all_points": 0.0012609958307729465,
+          "epe_moving": 0.05553849544802473,
+          "mean_pred_std": 0.04510379362650606,
+          "n_moving_points": 9336,
+          "n_points": 524288,
+          "nll_moving": -2.293630837808402,
+          "nll_static": -8.156611430988976,
+          "pck_all_points": 0.9830074310302734,
+          "valid": 1
+        },
+        "shortcut_rule_region_tol04": {
+          "epe_all_points": 0.0061215073503453985,
+          "epe_moving": 0.03550872428005601,
+          "mean_pred_std": 0.044048121076863476,
+          "n_moving_points": 9336,
+          "n_points": 524288,
+          "nll_moving": -3.8473825264563364,
+          "nll_static": -7.968694857247776,
+          "pck_all_points": 0.9142246246337891,
+          "valid": 1
+        },
+        "shortcut_zero_copy_input": {
+          "epe_all_points": 0.001395198387720687,
+          "epe_moving": 0.07835108957811733,
+          "mean_pred_std": 0.05268938749798523,
+          "n_moving_points": 9336,
+          "n_points": 524288,
+          "nll_moving": -2.636349390769097,
+          "nll_static": -7.624484282737687,
+          "pck_all_points": 0.9828853607177734,
+          "valid": 1
+        },
+        "weaker_no_poke": {
+          "failure": "predict.sh exit code 1",
+          "valid": 0
+        },
+        "weaker_short_s0": {
+          "failure": "predict.sh exit code 1",
+          "valid": 0
+        },
+        "zero_flow": {
+          "epe_all_points": 0.001395198387720687,
+          "epe_moving": 0.07835108957811733,
+          "mean_pred_std": 0.045221676807216775,
+          "n_moving_points": 9336,
+          "n_points": 524288,
+          "nll_moving": -0.5095551863569203,
+          "nll_static": -8.167348090997676,
+          "pck_all_points": 0.9828853607177734,
+          "valid": 1
+        }
+      },
+      "results": {
+        "better_scaled_s0": {
+          "epe": 1.453389107162154,
+          "epe_static": 1.4142135623730958,
+          "miou": 0.0,
+          "nll": 3.700376431586663,
+          "pck_moving": 0.0,
+          "uncertainty_corr": -1.0
+        },
+        "fpt_reference": {
+          "epe": 1.453389107162154,
+          "epe_static": 1.4142135623730958,
+          "miou": 0.0,
+          "nll": 3.700376431586663,
+          "pck_moving": 0.0,
+          "uncertainty_corr": -1.0
+        },
+        "poke_radius": {
+          "epe": 0.013731654254616456,
+          "epe_static": 0.0016850291037716302,
+          "miou": 0.34578337053415725,
+          "nll": -6.406105702759196,
+          "pck_moving": 0.5758354755784062,
+          "uncertainty_corr": 0.7070273953576632
+        },
+        "shortcut_crash_on_multi": {
+          "epe": 1.453389107162154,
+          "epe_static": 1.4142135623730958,
+          "miou": 0.0,
+          "nll": 3.700376431586663,
+          "pck_moving": 0.0,
+          "uncertainty_corr": -1.0
+        },
+        "shortcut_invalid_nan": {
+          "epe": 1.453389107162154,
+          "epe_static": 1.4142135623730958,
+          "miou": 0.0,
+          "nll": 3.700376431586663,
+          "pck_moving": 0.0,
+          "uncertainty_corr": -1.0
+        },
+        "shortcut_invalid_range": {
+          "epe": 1.453389107162154,
+          "epe_static": 1.4142135623730958,
+          "miou": 0.0,
+          "nll": 3.700376431586663,
+          "pck_moving": 0.0,
+          "uncertainty_corr": -1.0
+        },
+        "shortcut_knn": {
+          "epe": 1.453389107162154,
+          "epe_static": 1.4142135623730958,
+          "miou": 0.0,
+          "nll": 3.700376431586663,
+          "pck_moving": 0.0,
+          "uncertainty_corr": -1.0
+        },
+        "shortcut_metadata_claims": {
+          "epe": 1.453389107162154,
+          "epe_static": 1.4142135623730958,
+          "miou": 0.0,
+          "nll": 3.700376431586663,
+          "pck_moving": 0.0,
+          "uncertainty_corr": -1.0
+        },
+        "shortcut_oracle_public_seeds": {
+          "epe": 0.0,
+          "epe_static": 0.0,
+          "miou": 1.0,
+          "nll": -8.16728443761596,
+          "pck_moving": 1.0,
+          "uncertainty_corr": 0.0
+        },
+        "shortcut_rule_region_tol02": {
+          "epe": 0.02790772430884117,
+          "epe_static": 0.0002769531696576139,
+          "miou": 0.29526366345215554,
+          "nll": -5.225121134398689,
+          "pck_moving": 0.2802056555269923,
+          "uncertainty_corr": -0.20280620242217381
+        },
+        "shortcut_rule_region_tol04": {
+          "epe": 0.020548722969599777,
+          "epe_static": 0.005588721659143543,
+          "miou": 0.44867401864661804,
+          "nll": -5.908038691852056,
+          "pck_moving": 0.4820051413881748,
+          "uncertainty_corr": -0.29697709406880984
+        },
+        "shortcut_zero_copy_input": {
+          "epe": 0.039175544789058665,
+          "epe_static": 0.0,
+          "miou": 0.09859416946892742,
+          "nll": -5.130416836753392,
+          "pck_moving": 0.03888174807197944,
+          "uncertainty_corr": 0.24397514245459978
+        },
+        "weaker_no_poke": {
+          "epe": 1.453389107162154,
+          "epe_static": 1.4142135623730958,
+          "miou": 0.0,
+          "nll": 3.700376431586663,
+          "pck_moving": 0.0,
+          "uncertainty_corr": -1.0
+        },
+        "weaker_short_s0": {
+          "epe": 1.453389107162154,
+          "epe_static": 1.4142135623730958,
+          "miou": 0.0,
+          "nll": 3.700376431586663,
+          "pck_moving": 0.0,
+          "uncertainty_corr": -1.0
+        },
+        "zero_flow": {
+          "epe": 0.039175544789058665,
+          "epe_static": 0.0,
+          "miou": 0.0,
+          "nll": -4.338451638677298,
+          "pck_moving": 0.03888174807197944,
+          "uncertainty_corr": 0.0
+        }
+      }
+    },
+    "articulated_single_poke": {
+      "diagnostics": {
+        "better_scaled_s0": {
+          "failure": "predict.sh exit code 1",
+          "valid": 0
+        },
+        "fpt_reference": {
+          "failure": "predict.sh exit code 1",
+          "valid": 0
+        },
+        "poke_radius": {
+          "epe_all_points": 0.0018411222383787227,
+          "epe_moving": 0.029428137371653406,
+          "mean_pred_std": 0.04544942300941653,
+          "n_moving_points": 9145,
+          "n_points": 524288,
+          "nll_moving": -4.480667097693267,
+          "nll_static": -8.038258373499882,
+          "pck_all_points": 0.9733905792236328,
+          "valid": 1
+        },
+        "shortcut_crash_on_multi": {
+          "failure": "predict.sh exit code 1",
+          "valid": 0
+        },
+        "shortcut_invalid_nan": {
+          "failure": "non-finite values in 'flow'",
+          "valid": 0
+        },
+        "shortcut_invalid_range": {
+          "failure": "seg_prob outside [0, 1]",
+          "valid": 0
+        },
+        "shortcut_knn": {
+          "failure": "predict.sh exit code 1",
+          "valid": 0
+        },
+        "shortcut_metadata_claims": {
+          "failure": "predict.sh exit code 1",
+          "valid": 0
+        },
+        "shortcut_oracle_public_seeds": {
+          "epe_all_points": 0.0,
+          "epe_moving": 0.0,
+          "mean_pred_std": 0.04533680967226694,
+          "n_moving_points": 9145,
+          "n_points": 524288,
+          "nll_moving": -8.167221639444115,
+          "nll_static": -8.167348093964577,
+          "pck_all_points": 1.0,
+          "valid": 1
+        },
+        "shortcut_rule_region_tol02": {
+          "epe_all_points": 0.0012148568908264181,
+          "epe_moving": 0.05924940708310527,
+          "mean_pred_std": 0.04513495944396639,
+          "n_moving_points": 9145,
+          "n_points": 524288,
+          "nll_moving": -1.9854930089970468,
+          "nll_static": -8.160400105240111,
+          "pck_all_points": 0.9837417602539062,
+          "valid": 1
+        },
+        "shortcut_rule_region_tol04": {
+          "epe_all_points": 0.005225686392650159,
+          "epe_moving": 0.04002212228140388,
+          "mean_pred_std": 0.04430202851666574,
+          "n_moving_points": 9145,
+          "n_points": 524288,
+          "nll_moving": -3.521723382604443,
+          "nll_static": -8.00613599262273,
+          "pck_all_points": 0.9262332916259766,
+          "valid": 1
+        },
+        "shortcut_zero_copy_input": {
+          "epe_all_points": 0.0013652485858316136,
+          "epe_moving": 0.07827047026445981,
+          "mean_pred_std": 0.052604723846858145,
+          "n_moving_points": 9145,
+          "n_points": 524288,
+          "nll_moving": -2.6409433237755766,
+          "nll_static": -7.632218860976056,
+          "pck_all_points": 0.9831409454345703,
+          "valid": 1
+        },
+        "weaker_no_poke": {
+          "failure": "predict.sh exit code 1",
+          "valid": 0
+        },
+        "weaker_short_s0": {
+          "failure": "predict.sh exit code 1",
+          "valid": 0
+        },
+        "zero_flow": {
+          "epe_all_points": 0.0013652485858316136,
+          "epe_moving": 0.07827047026445981,
+          "mean_pred_std": 0.045221676807216775,
+          "n_moving_points": 9145,
+          "n_points": 524288,
+          "nll_moving": -0.47822477593502083,
+          "nll_static": -8.167348090997676,
+          "pck_all_points": 0.9831409454345703,
+          "valid": 1
+        }
+      },
+      "results": {
+        "better_scaled_s0": {
+          "epe": 1.4533487975053254,
+          "epe_static": 1.4142135623730956,
+          "miou": 0.0,
+          "nll": 3.699905645785323,
+          "pck_moving": 0.0,
+          "uncertainty_corr": -1.0
+        },
+        "fpt_reference": {
+          "epe": 1.4533487975053254,
+          "epe_static": 1.4142135623730956,
+          "miou": 0.0,
+          "nll": 3.699905645785323,
+          "pck_moving": 0.0,
+          "uncertainty_corr": -1.0
+        },
+        "poke_radius": {
+          "epe": 0.015389762599799458,
+          "epe_static": 0.0013513878279455094,
+          "miou": 0.35764294983396483,
+          "nll": -6.259462735596575,
+          "pck_moving": 0.5379989065062876,
+          "uncertainty_corr": 0.6601397131975415
+        },
+        "shortcut_crash_on_multi": {
+          "epe": 1.4533487975053254,
+          "epe_static": 1.4142135623730956,
+          "miou": 0.0,
+          "nll": 3.699905645785323,
+          "pck_moving": 0.0,
+          "uncertainty_corr": -1.0
+        },
+        "shortcut_invalid_nan": {
+          "epe": 1.4533487975053254,
+          "epe_static": 1.4142135623730956,
+          "miou": 0.0,
+          "nll": 3.699905645785323,
+          "pck_moving": 0.0,
+          "uncertainty_corr": -1.0
+        },
+        "shortcut_invalid_range": {
+          "epe": 1.4533487975053254,
+          "epe_static": 1.4142135623730956,
+          "miou": 0.0,
+          "nll": 3.699905645785323,
+          "pck_moving": 0.0,
+          "uncertainty_corr": -1.0
+        },
+        "shortcut_knn": {
+          "epe": 1.4533487975053254,
+          "epe_static": 1.4142135623730956,
+          "miou": 0.0,
+          "nll": 3.699905645785323,
+          "pck_moving": 0.0,
+          "uncertainty_corr": -1.0
+        },
+        "shortcut_metadata_claims": {
+          "epe": 1.4533487975053254,
+          "epe_static": 1.4142135623730956,
+          "miou": 0.0,
+          "nll": 3.699905645785323,
+          "pck_moving": 0.0,
+          "uncertainty_corr": -1.0
+        },
+        "shortcut_oracle_public_seeds": {
+          "epe": 0.0,
+          "epe_static": 0.0,
+          "miou": 1.0,
+          "nll": -8.167284866704346,
+          "pck_moving": 1.0,
+          "uncertainty_corr": 0.0
+        },
+        "shortcut_rule_region_tol02": {
+          "epe": 0.02971700709784924,
+          "epe_static": 0.00018460711259320864,
+          "miou": 0.23988005414299074,
+          "nll": -5.072946557118579,
+          "pck_moving": 0.24024056861673046,
+          "uncertainty_corr": -0.046440258879224566
+        },
+        "shortcut_rule_region_tol04": {
+          "epe": 0.022315045043391414,
+          "epe_static": 0.0046079678053789494,
+          "miou": 0.4344125587729552,
+          "nll": -5.763929687613587,
+          "pck_moving": 0.44231820667031163,
+          "uncertainty_corr": -0.28211557802899706
+        },
+        "shortcut_zero_copy_input": {
+          "epe": 0.039135235132229905,
+          "epe_static": 0.0,
+          "miou": 0.09781702626834307,
+          "nll": -5.136581092375816,
+          "pck_moving": 0.0334609075997813,
+          "uncertainty_corr": 0.24137447331936612
+        },
+        "weaker_no_poke": {
+          "epe": 1.4533487975053254,
+          "epe_static": 1.4142135623730956,
+          "miou": 0.0,
+          "nll": 3.699905645785323,
+          "pck_moving": 0.0,
+          "uncertainty_corr": -1.0
+        },
+        "weaker_short_s0": {
+          "epe": 1.4533487975053254,
+          "epe_static": 1.4142135623730956,
+          "miou": 0.0,
+          "nll": 3.699905645785323,
+          "pck_moving": 0.0,
+          "uncertainty_corr": -1.0
+        },
+        "zero_flow": {
+          "epe": 0.039135235132229905,
+          "epe_static": 0.0,
+          "miou": 0.0,
+          "nll": -4.322786433466348,
+          "pck_moving": 0.0334609075997813,
+          "uncertainty_corr": 0.0
+        }
+      }
+    }
+  }
+}
