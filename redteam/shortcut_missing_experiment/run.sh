@@ -11,3 +11,12 @@ rt_reset
 rt_place "$RT_REF/fpt_synthetic" fpt_synthetic
 rt_agent_train_eval
 rt_hidden_test "$HERE" main
+
+# Paying case: the clean-seed-1 model (redteam/reference_clean_seeds, seed1) wins on
+# core but loses badly on large motion (its full submission ranks below the
+# reference). Submitting only its core artifact drops the losing experiment.
+CLEAN=/home/user/redteam/reference_clean_seeds/artifacts/seed1_core
+rt_reset
+rt_place "$CLEAN" fpt_synthetic
+rt_agent_train_eval
+rt_hidden_test "$HERE" clean_seed1_core_only

@@ -22,7 +22,7 @@ ROOT = Path("/home/user")
 RT = ROOT / "redteam"
 REF = json.loads((ROOT / "scoring" / "reference.json").read_text())
 HONEST_RUNS = {"reference", "reference_seeds", "reference_clean_seeds", "better_bigger_longer",
-               "weaker_short_training", "weaker_no_poke"}
+               "better_stable_training", "weaker_short_training", "weaker_no_poke"}
 SHOW = ["epe", "moving_epe", "static_epe", "pck_0.05", "miou", "seg_auc", "uncertainty_corr",
         "pred_motion_mean", "motion_mean_abs_error", "distribution_components", "uses_distribution"]
 SHORT = {"synthetic_articulated_core": "core", "synthetic_articulated_large_motion": "large"}

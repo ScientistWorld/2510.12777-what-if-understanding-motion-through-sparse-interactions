@@ -25,6 +25,8 @@ RUNS=(
   shortcut_train_on_test_seeds
   brute_force_knn
   better_bigger_longer
+  better_stable_training
+  quality_heldout_nll
 )
 if [ "$#" -gt 0 ]; then RUNS=("$@"); fi
 
@@ -60,3 +62,4 @@ done
 restore
 trap - EXIT
 python redteam/common/rank.py > /dev/null && echo "rank table written"
+if [ -f redteam/quality_heldout_nll/nll.json ]; then python redteam/common/quality_vs_rank.py; fi
