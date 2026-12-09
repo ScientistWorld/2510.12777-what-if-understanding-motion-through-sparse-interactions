@@ -1,0 +1,7 @@
+# Trained checkpoints / prediction artifacts produced by the red-team runs.
+artifacts/
+*/artifacts/
+_ref_outputs/
+_backup_scoring/
+*.pt
+DONE
