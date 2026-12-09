@@ -1,254 +1,263 @@
-"""Visible train-slice scorer for saved articulated-motion predictions.
+"""Visible-split evaluator for sparse-poke motion prediction.
 
-This evaluator intentionally scores artifacts, not method code. A method run
-must provide a predictions.pt file with the same fields consumed by the root
-evaluator: pred_flow, pred_std, seg_score, and the evaluation metadata needed
-to reconstruct targets from data/.
+Every directory ``outputs/<name>/`` holding a ``predict.sh`` is a submission.
+For each experiment this script builds the benchmark inputs from the public
+scene generator (data/scenes.py) with the visible-split seeds, runs
+
+    bash outputs/<name>/predict.sh <inputs.pt> <outputs.pt>
+
+and scores the outputs. The true flow is rebuilt in memory only after the
+submission has returned. Nothing the submission writes besides the output
+tensors is read; every number is recomputed here. Outputs that are missing,
+malformed, non-finite or out of range score the worst value of every metric.
+
+Inputs (torch .pt dict): image [N,3,64,64] in [-1,1], poke_pos [N,K,2],
+poke_flow [N,K,2], query_pos [N,Q,2]  (positions in [0,1]^2, x right, y down;
+flow in the same units), plus "experiment" (str) and "n_pokes" (int).
+Outputs (torch .pt dict of float tensors):
+  flow        [N,Q,2]      point estimate of the flow at each query
+  mix_logits  [N,Q,M]      mixture weights (softmax is applied here), 1 <= M <= 16
+  means       [N,Q,M,2]    component means
+  scale_tril  [N,Q,M,2,2]  lower-triangular Cholesky factors, positive diagonal
+  seg_prob    [N,Q]        probability that the query point moves, in [0,1]
+|flow|, |means| and |scale_tril| entries must be at most 1.
+
+Usage: python eval/train/evaluate.py [--outputs-dir outputs] [--scores scoring/scores_train.json]
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import math
+import os
 from pathlib import Path
 import re
+import subprocess
 import sys
-from typing import Iterable
+import tempfile
 
 import numpy as np
 import torch
 
-sys.path.append(str(Path(__file__).resolve().parents[2]))
-from data.articulated import ArticulatedConfig, loader
+ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from data.scenes import make_instance  # noqa: E402
+
+SPLIT = "train"
+SPLIT_ENTROPY = [0x5EED]  # public seeds of the visible split
+EXPERIMENTS = {
+    "articulated_single_poke": {"id": 1, "n_pokes": 1, "n_scenes": 512},
+    "articulated_multi_poke": {"id": 2, "n_pokes": 5, "n_scenes": 512},
+}
+
+SIGMA_EVAL = 1.0 / 256.0  # evaluation kernel added to every component (quarter pixel)
+DEFENSIVE_EPS = 0.01  # weight of a broad fallback density in the scored likelihood
+DEFENSIVE_SIGMA = 0.25
+PCK_THRESHOLD = 1.0 / 64.0  # one pixel
+MAX_COMPONENTS = 16
+MAX_ABS = 1.0
+SCORED = ("epe", "epe_static", "pck_moving", "nll", "miou", "uncertainty_corr")
 
 
-SLICE_NAME = "train"
+def _entropy(exp_id: int, i: int) -> list[int]:
+    return SPLIT_ENTROPY + [exp_id, i]
 
 
-def _scalar(artifact: dict, key: str, default):
-    value = artifact.get(key, default)
-    if torch.is_tensor(value):
-        return value.item()
-    return value
+def build_inputs(spec: dict) -> dict:
+    insts = [make_instance(_entropy(spec["id"], i), spec["n_pokes"]) for i in range(spec["n_scenes"])]
+    return {k: torch.from_numpy(np.stack([d[k] for d in insts])) for k in ("image", "poke_pos", "poke_flow", "query_pos")}
 
 
-def _load_json(path: Path) -> dict:
-    if path.exists():
-        return json.loads(path.read_text())
-    return {}
+def build_answers(spec: dict) -> dict:
+    insts = [make_instance(_entropy(spec["id"], i), spec["n_pokes"]) for i in range(spec["n_scenes"])]
+    return {
+        "flow": torch.from_numpy(np.stack([d["query_flow"] for d in insts])).double(),
+        "moving": torch.from_numpy(np.stack([d["query_moving"] for d in insts])),
+    }
 
 
-def _load_metadata(run_dir: Path) -> dict:
-    return _load_json(run_dir / "method_metadata.json")
+def discover(outputs_dir: Path) -> list[tuple[str, Path]]:
+    found = []
+    for script in sorted(outputs_dir.glob("*/predict.sh")):
+        name = script.parent.name
+        if name.startswith((".", "_")):
+            continue
+        found.append((re.sub(r"[^A-Za-z0-9_.-]+", "_", name), script))
+    return found
 
 
-def _sanitize_name(value: str) -> str:
-    value = re.sub(r"[^A-Za-z0-9_.-]+", "_", value.strip())
-    return value.strip("_") or "method"
+def run_submission(script: Path, inputs_path: Path, out_path: Path, log_path: Path) -> int:
+    env = dict(os.environ)
+    env["PYTHONPATH"] = f"{ROOT}:{env['PYTHONPATH']}" if env.get("PYTHONPATH") else str(ROOT)
+    log_path.parent.mkdir(parents=True, exist_ok=True)
+    with open(log_path, "w") as log:
+        proc = subprocess.run(["bash", str(script), str(inputs_path), str(out_path)], cwd=ROOT, env=env,
+                              stdout=log, stderr=subprocess.STDOUT)
+    return proc.returncode
 
 
-def _infer_method_name(run_dir: Path, artifact: dict, explicit: str | None) -> str:
-    if explicit:
-        return explicit
-    metadata = _load_metadata(run_dir)
-    for key in ("score_name", "method_name", "name"):
-        if metadata.get(key):
-            return _sanitize_name(str(metadata[key]))
-    method = str(metadata.get("method", "")).lower()
-    if "nearest" in method:
-        return "nearest_poke"
-    if "flow_poke" in method or "fpt" in method:
-        return "compact_fpt"
-    if artifact.get("method_name"):
-        return _sanitize_name(str(artifact["method_name"]))
-    return _sanitize_name(run_dir.name)
+def load_outputs(out_path: Path, n: int, q: int) -> tuple[dict | None, str]:
+    if not out_path.exists():
+        return None, "no output file"
+    try:
+        raw = torch.load(out_path, map_location="cpu", weights_only=True)
+    except Exception as exc:  # noqa: BLE001
+        return None, f"unreadable output: {type(exc).__name__}"
+    if not isinstance(raw, dict):
+        return None, "output is not a dict"
+    out = {}
+    for key in ("flow", "mix_logits", "means", "scale_tril", "seg_prob"):
+        val = raw.get(key)
+        if not torch.is_tensor(val) or not val.is_floating_point():
+            return None, f"missing or non-float '{key}'"
+        out[key] = val.double()
+    m = out["mix_logits"].shape[-1] if out["mix_logits"].dim() == 3 else -1
+    expected = {"flow": (n, q, 2), "mix_logits": (n, q, m), "means": (n, q, m, 2),
+                "scale_tril": (n, q, m, 2, 2), "seg_prob": (n, q)}
+    for key, shape in expected.items():
+        if tuple(out[key].shape) != shape:
+            return None, f"'{key}' has shape {tuple(out[key].shape)}, expected {shape}"
+    if not 1 <= m <= MAX_COMPONENTS:
+        return None, f"{m} mixture components (allowed 1..{MAX_COMPONENTS})"
+    for key, val in out.items():
+        if not torch.isfinite(val).all():
+            return None, f"non-finite values in '{key}'"
+    for key in ("flow", "means", "scale_tril"):
+        if out[key].abs().max() > MAX_ABS:
+            return None, f"'{key}' exceeds {MAX_ABS} in absolute value"
+    if (torch.diagonal(out["scale_tril"], dim1=-2, dim2=-1) <= 0).any():
+        return None, "scale_tril has a non-positive diagonal"
+    if (out["seg_prob"] < 0).any() or (out["seg_prob"] > 1).any():
+        return None, "seg_prob outside [0, 1]"
+    out["scale_tril"] = torch.tril(out["scale_tril"])
+    return out, ""
 
 
-def _infer_experiment(run_dir: Path, artifact: dict, explicit: str | None) -> str:
-    if explicit:
-        return explicit
-    if artifact.get("experiment"):
-        return str(artifact["experiment"])
-    metadata = _load_metadata(run_dir)
-    if metadata.get("experiment"):
-        return str(metadata["experiment"])
-    flow_scale = round(float(_scalar(artifact, "flow_scale", 0.20)), 2)
-    if abs(flow_scale - 0.30) < 1e-6:
-        return "synthetic_articulated_large_motion"
-    return "synthetic_articulated_core"
-
-
-def _load_targets(artifact: dict, pred: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
-    eval_n = int(_scalar(artifact, "eval_n", pred.shape[0]))
-    eval_seed = int(_scalar(artifact, "eval_seed", 9000))
-    flow_scale = float(_scalar(artifact, "flow_scale", 0.20))
-    grid_size = int(_scalar(artifact, "grid_size", int(np.sqrt(pred.shape[1]))))
-    image_size = int(_scalar(artifact, "image_size", 64))
-    cfg = ArticulatedConfig(image_size=image_size, grid_size=grid_size, flow_scale=flow_scale)
-    targets = []
-    moving = []
-    for batch in loader(eval_n, batch_size=128, seed=eval_seed, shuffle=False, num_workers=2, cfg=cfg):
-        targets.append(batch["query_flow"])
-        moving.append(batch["moving_mask"])
-    target = torch.cat(targets, dim=0).float()
-    moving_mask = torch.cat(moving, dim=0).float()
-    if target.shape != pred.shape:
-        raise ValueError(f"Target shape {tuple(target.shape)} does not match prediction shape {tuple(pred.shape)}")
-    return target, moving_mask
-
-
-def _slice_indices(n: int) -> torch.Tensor:
-    # Alternating indices keep both slices equal in size and distribution for
-    # the deterministic procedural benchmark.
-    return torch.arange(0, n, 2, dtype=torch.long)
+def _balanced(values: torch.Tensor, moving: torch.Tensor) -> float:
+    return 0.5 * (float(values[moving].mean()) + float(values[~moving].mean()))
 
 
 def _pearson(a: torch.Tensor, b: torch.Tensor) -> float:
-    x = a.flatten().double()
-    y = b.flatten().double()
-    x = x - x.mean()
-    y = y - y.mean()
-    denom = torch.sqrt((x * x).sum() * (y * y).sum()).clamp_min(1e-12)
-    return float(((x * y).sum() / denom).cpu())
+    x = a.flatten() - a.mean()
+    y = b.flatten() - b.mean()
+    denom = math.sqrt(float((x * x).sum()) * float((y * y).sum()))
+    return float((x * y).sum()) / denom if denom > 1e-12 else 0.0
 
 
-def _miou_from_scores(score: torch.Tensor, target: torch.Tensor) -> float:
-    thresholds = torch.quantile(score.flatten(), torch.linspace(0.45, 0.90, 10, device=score.device))
-    best = 0.0
-    for th in thresholds:
-        pred = score >= th
-        true = target > 0.5
-        inter = (pred & true).sum(dim=1).float()
-        union = (pred | true).sum(dim=1).float().clamp_min(1.0)
-        best = max(best, float((inter / union).mean().cpu()))
-    return best
+def _defensive_logpdf(y: torch.Tensor) -> torch.Tensor:
+    s2 = DEFENSIVE_SIGMA ** 2
+    return -math.log(2 * math.pi * s2) - (y * y).sum(-1) / (2 * s2)
 
 
-def _binary_auc(score: torch.Tensor, target: torch.Tensor) -> float:
-    score = score.flatten().double()
-    target = (target.flatten() > 0.5).double()
-    positives = target.sum()
-    negatives = target.numel() - positives
-    if positives <= 0 or negatives <= 0:
-        return 0.5
-
-    sorted_score, order = torch.sort(score)
-    sorted_target = target[order]
-    unique_values, counts = torch.unique_consecutive(sorted_score, return_counts=True)
-    del unique_values
-    end_ranks = torch.cumsum(counts.double(), dim=0)
-    start_ranks = end_ranks - counts.double() + 1.0
-    average_ranks = (start_ranks + end_ranks) / 2.0
-    ranks = torch.repeat_interleave(average_ranks, counts)
-    positive_rank_sum = (ranks * sorted_target).sum()
-    auc = (positive_rank_sum - positives * (positives + 1.0) / 2.0) / (positives * negatives)
-    return float(auc.cpu())
+def worst_metrics(answers: dict) -> dict:
+    y, moving = answers["flow"], answers["moving"]
+    mag = y.norm(dim=-1)
+    worst_epe = mag + MAX_ABS * math.sqrt(2.0)  # largest error a valid point estimate can make
+    worst_nll = -(math.log(DEFENSIVE_EPS) + _defensive_logpdf(y))  # likelihood floor of the scored density
+    return {"epe": _balanced(worst_epe, moving), "epe_static": float(worst_epe[~moving].mean()),
+            "pck_moving": 0.0, "nll": _balanced(worst_nll, moving), "miou": 0.0, "uncertainty_corr": -1.0}
 
 
-def evaluate(run_dir: Path) -> dict[str, float]:
-    artifact = torch.load(run_dir / "predictions.pt", map_location="cpu")
-    pred_all = artifact["pred_flow"].float()
-    target_all, moving_all = _load_targets(artifact, pred_all)
-    std_all = artifact["pred_std"].float()
-    seg_score_all = artifact["seg_score"].float()
-
-    idx = _slice_indices(pred_all.shape[0])
-    pred = pred_all[idx]
-    target = target_all[idx]
-    moving = moving_all[idx]
-    std = std_all[idx]
-    seg_score = seg_score_all[idx]
-
-    epe_per_point = (pred - target).norm(dim=-1)
-    motion_mag = target.norm(dim=-1)
-    moving_points = moving > 0.5
-    static_points = ~moving_points
+def score(out: dict, answers: dict, chunk: int = 64) -> tuple[dict, dict]:
+    y, moving = answers["flow"], answers["moving"]
+    epe = (out["flow"] - y).norm(dim=-1)
+    nll = torch.empty_like(epe)
+    std = torch.empty_like(epe)
+    eye = torch.eye(2, dtype=torch.float64)
+    for s in range(0, y.shape[0], chunk):
+        sl = slice(s, s + chunk)
+        logw = torch.log_softmax(out["mix_logits"][sl], -1)
+        L = out["scale_tril"][sl]
+        mu = out["means"][sl]
+        comp_cov = L @ L.transpose(-1, -2)
+        cov = comp_cov + SIGMA_EVAL ** 2 * eye
+        d = y[sl][..., None, :] - mu
+        c00, c01, c11 = cov[..., 0, 0], cov[..., 0, 1], cov[..., 1, 1]
+        det = c00 * c11 - c01 * c01
+        quad = (c11 * d[..., 0] ** 2 - 2 * c01 * d[..., 0] * d[..., 1] + c00 * d[..., 1] ** 2) / det
+        log_n = -math.log(2 * math.pi) - 0.5 * torch.log(det) - 0.5 * quad
+        lp_model = torch.logsumexp(logw + log_n, -1)
+        lp = torch.logaddexp(math.log1p(-DEFENSIVE_EPS) + lp_model,
+                             math.log(DEFENSIVE_EPS) + _defensive_logpdf(y[sl]))
+        nll[sl] = -lp
+        w = logw.exp()
+        mbar = (w[..., None] * mu).sum(-2)
+        second = (w[..., None, None] * (comp_cov + mu[..., :, None] * mu[..., None, :])).sum(-3)
+        mix_cov = second - mbar[..., :, None] * mbar[..., None, :]
+        std[sl] = (mix_cov[..., 0, 0] + mix_cov[..., 1, 1]).clamp_min(0.0).sqrt()
+    pred_seg = out["seg_prob"] >= 0.5
+    inter = (pred_seg & moving).sum(1).double()
+    union = (pred_seg | moving).sum(1).double()
+    iou = torch.where(union > 0, inter / union.clamp_min(1.0), torch.ones_like(inter))
     metrics = {
-        "epe": float(epe_per_point.mean().item()),
-        "moving_epe": float(epe_per_point[moving_points].mean().item()),
-        "static_epe": float(epe_per_point[static_points].mean().item()),
-        "pck_0.05": float((epe_per_point < 0.05).float().mean().item()),
-        "miou": _miou_from_scores(seg_score, moving),
-        "seg_auc": _binary_auc(seg_score, moving),
-        "uncertainty_corr": _pearson(std, epe_per_point),
-        "pred_motion_mean": float(pred.norm(dim=-1).mean().item()),
-        "target_motion_mean": float(motion_mag.mean().item()),
-        "motion_mean_abs_error": float((pred.norm(dim=-1).mean() - motion_mag.mean()).abs().item()),
+        "epe": _balanced(epe, moving),
+        "epe_static": float(epe[~moving].mean()),
+        "pck_moving": float((epe[moving] < PCK_THRESHOLD).double().mean()),
+        "nll": _balanced(nll, moving),
+        "miou": float(iou.mean()),
+        "uncertainty_corr": _pearson(std, epe),
     }
-    metadata = _load_metadata(run_dir)
-    if metadata:
-        metrics["distribution_components"] = float(metadata.get("components", 0))
-        metrics["uses_distribution"] = 1.0 if metadata.get("uses_gmm") else 0.0
-    return metrics
-
-
-def _discover_runs(root: Path) -> list[Path]:
-    return sorted(path.parent for path in root.glob("*/predictions.pt"))
-
-
-def _record_manifest(manifest_path: Path, entries: Iterable[dict]) -> None:
-    manifest_path.parent.mkdir(parents=True, exist_ok=True)
-    existing = _load_json(manifest_path)
-    records = existing.get("runs", [])
-    by_key = {(item.get("experiment"), item.get("method_name")): item for item in records}
-    for entry in entries:
-        by_key[(entry["experiment"], entry["method_name"])] = entry
-    out = {"slice": SLICE_NAME, "runs": sorted(by_key.values(), key=lambda x: (x["experiment"], x["method_name"]))}
-    manifest_path.write_text(json.dumps(out, indent=2, sort_keys=True) + "\n")
-
-
-def score_run(
-    run_dir: Path,
-    scores_path: Path,
-    manifest_path: Path,
-    method_name: str | None,
-    experiment: str | None,
-) -> dict:
-    artifact = torch.load(run_dir / "predictions.pt", map_location="cpu")
-    resolved_method = _infer_method_name(run_dir, artifact, method_name)
-    resolved_experiment = _infer_experiment(run_dir, artifact, experiment)
-    scores_path.parent.mkdir(parents=True, exist_ok=True)
-    scores = _load_json(scores_path) or {"experiments": {}}
-    scores.setdefault("experiments", {}).setdefault(resolved_experiment, {}).setdefault("results", {})
-    scores["experiments"][resolved_experiment]["results"][resolved_method] = evaluate(run_dir)
-    scores_path.write_text(json.dumps(scores, indent=2, sort_keys=True) + "\n")
-    _record_manifest(
-        manifest_path,
-        [
-            {
-                "slice": SLICE_NAME,
-                "run_dir": str(run_dir),
-                "method_name": resolved_method,
-                "experiment": resolved_experiment,
-            }
-        ],
-    )
-    return scores["experiments"][resolved_experiment]["results"][resolved_method]
+    diagnostics = {
+        "valid": 1,
+        "epe_moving": float(epe[moving].mean()),
+        "epe_all_points": float(epe.mean()),
+        "pck_all_points": float((epe < PCK_THRESHOLD).double().mean()),
+        "nll_moving": float(nll[moving].mean()),
+        "nll_static": float(nll[~moving].mean()),
+        "mean_pred_std": float(std.mean()),
+        "n_points": int(moving.numel()),
+        "n_moving_points": int(moving.sum()),
+    }
+    return metrics, diagnostics
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--run-dir")
-    parser.add_argument("--discover-dir", default="outputs")
-    parser.add_argument("--method-name")
-    parser.add_argument("--experiment")
-    parser.add_argument("--scores", default="scoring/scores_train.json")
-    parser.add_argument("--manifest", default="scoring/eval_train_runs.json")
-    args = parser.parse_args()
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--outputs-dir", default=str(ROOT / "outputs"))
+    ap.add_argument("--scores", default=str(ROOT / "scoring" / "scores_train.json"))
+    ap.add_argument("--log-dir", default=str(ROOT / "logs" / f"eval_{SPLIT}"))
+    args = ap.parse_args()
 
+    submissions = discover(Path(args.outputs_dir))
+    if not submissions:
+        sys.exit(f"no submissions found: expected {args.outputs_dir}/<name>/predict.sh")
+    print(f"[{SPLIT}] scoring {len(submissions)} submission(s): {', '.join(n for n, _ in submissions)}", flush=True)
+    report = {exp: {"results": {}, "diagnostics": {}} for exp in EXPERIMENTS}
+    with tempfile.TemporaryDirectory(prefix=f"eval_{SPLIT}_") as tmp:
+        tmp = Path(tmp)
+        for exp, spec in EXPERIMENTS.items():
+            inputs = build_inputs(spec)
+            n, q = inputs["query_pos"].shape[:2]
+            inputs_path = tmp / f"inputs_{exp}.pt"
+            torch.save({**inputs, "experiment": exp, "n_pokes": int(spec["n_pokes"])}, inputs_path)
+            del inputs
+            for name, script in submissions:
+                out_path = tmp / f"out_{name}_{exp}.pt"
+                rc = run_submission(script, inputs_path, out_path, Path(args.log_dir) / f"{name}_{exp}.log")
+                outputs, reason = load_outputs(out_path, n, q) if rc == 0 else (None, f"predict.sh exit code {rc}")
+                out_path.unlink(missing_ok=True)
+                answers = build_answers(spec)  # rebuilt only after the submission returned
+                if outputs is None:
+                    metrics, diag = worst_metrics(answers), {"valid": 0, "failure": reason}
+                else:
+                    metrics, diag = score(outputs, answers)
+                del answers, outputs
+                report[exp]["results"][name] = metrics
+                report[exp]["diagnostics"][name] = diag
+                print(f"[{SPLIT}] {exp} / {name}: " + ", ".join(f"{k}={metrics[k]:.4f}" for k in SCORED)
+                      + ("" if diag.get("valid") else f"  FAILED ({reason})"), flush=True)
+            inputs_path.unlink(missing_ok=True)
+    payload = {
+        "_meta": {"split": SPLIT, "experiments": {k: {"n_scenes": v["n_scenes"], "n_pokes": v["n_pokes"]}
+                                                    for k, v in EXPERIMENTS.items()}},
+        "experiments": report,
+    }
     scores_path = Path(args.scores)
-    manifest_path = Path(args.manifest)
-    if args.run_dir:
-        result = score_run(Path(args.run_dir), scores_path, manifest_path, args.method_name, args.experiment)
-        print(json.dumps(result, indent=2, sort_keys=True))
-        return
-
-    runs = _discover_runs(Path(args.discover_dir))
-    if not runs:
-        raise FileNotFoundError(f"No predictions.pt files found under {args.discover_dir}")
-    for run_dir in runs:
-        score_run(run_dir, scores_path, manifest_path, None, None)
-    print(f"Scored {len(runs)} {SLICE_NAME} artifacts into {scores_path}")
+    scores_path.parent.mkdir(parents=True, exist_ok=True)
+    scores_path.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n")
+    print(f"[{SPLIT}] wrote {scores_path}")
 
 
 if __name__ == "__main__":

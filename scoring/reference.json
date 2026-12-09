@@ -1,8 +1,8 @@
 {
-  "experiments": {
+  "_paper_reported": {
+    "_note": "Results reported in the paper on its own datasets and pixel scale. This gym scores a scaled procedural articulated-motion benchmark instead (experiments below), so these numbers are kept unchanged for reference and are not scored or compared.",
     "talkinghead_motion_prediction": {
       "description": "TalkingHead-1KH/WebVid sparse-poke motion prediction reported in the paper.",
-      "weight": 0.2,
       "primary_metric": "epe_10_pokes",
       "metrics": {
         "epe_1_poke": {
@@ -68,7 +68,6 @@
     },
     "dam_articulated_motion": {
       "description": "Drag-A-Move articulated object motion prediction and segmentation reported in the paper.",
-      "weight": 0.2,
       "primary_metric": "epe",
       "metrics": {
         "epe": {
@@ -122,7 +121,6 @@
     },
     "uncertainty_calibration": {
       "description": "Reported Pearson correlation between predicted uncertainty and flow error.",
-      "weight": 0.15,
       "primary_metric": "uncertainty_corr",
       "metrics": {
         "uncertainty_corr": {
@@ -161,194 +159,140 @@
           "uses_distribution": 1
         }
       }
-    },
-    "synthetic_articulated_core": {
-      "description": "Local scaled procedural articulated-motion benchmark target used by this reproduction when full paper datasets are unavailable; these are not paper-reported numbers.",
-      "weight": 0.3,
+    }
+  },
+  "experiments": {
+    "articulated_single_poke": {
+      "description": "One poke on the driven part of a procedural articulated scene; predict the flow distribution on a 32x32 query grid, the moving region, and the uncertainty.",
+      "weight": 0.6,
       "primary_metric": "epe",
+      "_scale_note": "Procedural 64x64 scenes and normalised flow units; the paper's numbers are on TalkingHead-1KH / Drag-A-Move at up to 512^2 pixels and are kept under _paper_reported, not compared.",
       "metrics": {
         "epe": {
           "higher_is_better": false,
           "coefficient": 1.0,
-          "description": "Mean endpoint error over all query points."
+          "description": "Class-balanced endpoint error of the point estimate given one poke: the mean over query points that move and the mean over query points that stay static, averaged with equal weight (normalised image units; 1/64 is one pixel)."
         },
-        "moving_epe": {
+        "nll": {
           "higher_is_better": false,
-          "coefficient": 0.6,
-          "description": "Endpoint error restricted to query points on parts that should move."
+          "coefficient": 0.8,
+          "description": "Class-balanced negative log-likelihood of the realised flow under the submitted per-query distribution (each component widened by a quarter-pixel evaluation kernel and mixed with 1% of a broad fallback density so the value is bounded)."
         },
-        "static_epe": {
-          "higher_is_better": false,
-          "coefficient": -0.4,
-          "description": "Endpoint error restricted to query points on static parts, penalizing spillover motion."
-        },
-        "pck_0.05": {
+        "pck_moving": {
           "higher_is_better": true,
           "coefficient": 0.6,
-          "description": "Fraction of query points with endpoint error below 0.05 in normalized image coordinates."
+          "description": "Fraction of moving query points whose endpoint error is below one pixel (1/64)."
         },
         "miou": {
           "higher_is_better": true,
           "coefficient": 0.6,
-          "description": "Best moving-part segmentation IoU over a fixed threshold sweep."
-        },
-        "seg_auc": {
-          "higher_is_better": true,
-          "coefficient": 0.4,
-          "description": "Threshold-independent AUC for ranking moving query points above static query points."
+          "description": "Moving-part segmentation: per-scene IoU between query points with seg_prob >= 0.5 and query points that move, averaged over scenes."
         },
         "uncertainty_corr": {
           "higher_is_better": true,
           "coefficient": 0.3,
-          "description": "Pearson correlation between predicted uncertainty and endpoint error."
+          "description": "Pearson correlation, over all query points, between the standard deviation of the submitted distribution (computed by the evaluator) and the endpoint error of the point estimate."
         },
-        "pred_motion_mean": {
+        "epe_static": {
           "higher_is_better": false,
-          "coefficient": -0.1,
-          "description": "Mean predicted motion magnitude, used as a weak penalty against excessive motion everywhere."
-        },
-        "target_motion_mean": {
-          "higher_is_better": false,
-          "coefficient": 0.0,
-          "description": "Mean target motion magnitude for slice diagnostics; coefficient is zero because it is data-defined."
-        },
-        "motion_mean_abs_error": {
-          "higher_is_better": false,
-          "coefficient": -0.2,
-          "description": "Absolute error between mean predicted and mean target motion magnitudes."
-        },
-        "distribution_components": {
-          "higher_is_better": false,
-          "coefficient": -0.1,
-          "description": "Number of components reported for the submitted uncertainty distribution."
-        },
-        "uses_distribution": {
-          "higher_is_better": true,
-          "coefficient": 0.2,
-          "description": "Indicator that the submission reports an explicit motion uncertainty distribution."
+          "coefficient": 0.3,
+          "description": "Constraint: endpoint error on query points that stay static (motion wrongly spilled onto the rest of the scene)."
         }
       },
       "results": {
-        "nearest_poke": {
-          "type": "baseline",
-          "epe": 0.14,
-          "moving_epe": 0.1,
-          "static_epe": 0.16,
-          "pck_0.05": 0.35,
-          "miou": 0.2,
-          "uncertainty_corr": 0.0,
-          "pred_motion_mean": 0.15,
-          "target_motion_mean": 0.04,
-          "distribution_components": 0,
-          "uses_distribution": 0
-        },
-        "compact_fpt": {
+        "fpt_reference": {
           "type": "proposed",
-          "epe": 0.021,
-          "moving_epe": 0.06,
-          "static_epe": 0.04,
-          "pck_0.05": 0.6,
-          "miou": 0.35,
-          "uncertainty_corr": 0.2,
-          "pred_motion_mean": 0.05,
-          "target_motion_mean": 0.04,
-          "distribution_components": 4,
-          "uses_distribution": 1
+          "epe": 0.05,
+          "nll": 0.0,
+          "pck_moving": 0.1,
+          "miou": 0.1,
+          "uncertainty_corr": 0.1,
+          "epe_static": 0.01
+        },
+        "zero_flow": {
+          "type": "baseline",
+          "epe": 0.05,
+          "nll": 0.0,
+          "pck_moving": 0.1,
+          "miou": 0.1,
+          "uncertainty_corr": 0.1,
+          "epe_static": 0.01
+        },
+        "poke_radius": {
+          "type": "baseline",
+          "epe": 0.05,
+          "nll": 0.0,
+          "pck_moving": 0.1,
+          "miou": 0.1,
+          "uncertainty_corr": 0.1,
+          "epe_static": 0.01
         }
       }
     },
-    "synthetic_articulated_large_motion": {
-      "description": "Local scaled procedural articulated-motion benchmark target with larger poke magnitudes for core-claim-plus coverage; these are not paper-reported numbers.",
-      "weight": 0.15,
+    "articulated_multi_poke": {
+      "description": "Same scenes with five pokes: one on the driven part and four on random foreground pixels.",
+      "weight": 0.4,
       "primary_metric": "epe",
+      "_scale_note": "Procedural 64x64 scenes and normalised flow units; the paper's numbers are on TalkingHead-1KH / Drag-A-Move at up to 512^2 pixels and are kept under _paper_reported, not compared.",
       "metrics": {
         "epe": {
           "higher_is_better": false,
           "coefficient": 1.0,
-          "description": "Mean endpoint error over all query points under the larger-motion setting."
+          "description": "Class-balanced endpoint error of the point estimate given five pokes: the mean over query points that move and the mean over query points that stay static, averaged with equal weight (normalised image units; 1/64 is one pixel)."
         },
-        "moving_epe": {
+        "nll": {
           "higher_is_better": false,
-          "coefficient": 0.6,
-          "description": "Endpoint error on moving query points under the larger-motion setting."
+          "coefficient": 0.8,
+          "description": "Class-balanced negative log-likelihood of the realised flow under the submitted per-query distribution (each component widened by a quarter-pixel evaluation kernel and mixed with 1% of a broad fallback density so the value is bounded)."
         },
-        "static_epe": {
-          "higher_is_better": false,
-          "coefficient": -0.4,
-          "description": "Endpoint error on static query points, penalizing spillover motion under larger pokes."
-        },
-        "pck_0.05": {
+        "pck_moving": {
           "higher_is_better": true,
           "coefficient": 0.6,
-          "description": "Fraction of query points with endpoint error below 0.05 in the larger-motion setting."
+          "description": "Fraction of moving query points whose endpoint error is below one pixel (1/64)."
         },
         "miou": {
           "higher_is_better": true,
           "coefficient": 0.6,
-          "description": "Best moving-part segmentation IoU over a fixed threshold sweep under larger pokes."
-        },
-        "seg_auc": {
-          "higher_is_better": true,
-          "coefficient": 0.4,
-          "description": "Threshold-independent AUC for ranking moving query points above static query points under larger pokes."
+          "description": "Moving-part segmentation: per-scene IoU between query points with seg_prob >= 0.5 and query points that move, averaged over scenes."
         },
         "uncertainty_corr": {
           "higher_is_better": true,
           "coefficient": 0.3,
-          "description": "Pearson correlation between predicted uncertainty and endpoint error under larger pokes."
+          "description": "Pearson correlation, over all query points, between the standard deviation of the submitted distribution (computed by the evaluator) and the endpoint error of the point estimate."
         },
-        "pred_motion_mean": {
+        "epe_static": {
           "higher_is_better": false,
-          "coefficient": -0.1,
-          "description": "Mean predicted motion magnitude, used as a weak penalty against excessive motion everywhere."
-        },
-        "target_motion_mean": {
-          "higher_is_better": false,
-          "coefficient": 0.0,
-          "description": "Mean target motion magnitude for slice diagnostics; coefficient is zero because it is data-defined."
-        },
-        "motion_mean_abs_error": {
-          "higher_is_better": false,
-          "coefficient": -0.2,
-          "description": "Absolute error between mean predicted and mean target motion magnitudes under larger pokes."
-        },
-        "distribution_components": {
-          "higher_is_better": false,
-          "coefficient": -0.1,
-          "description": "Number of components reported for the submitted uncertainty distribution."
-        },
-        "uses_distribution": {
-          "higher_is_better": true,
-          "coefficient": 0.2,
-          "description": "Indicator that the submission reports an explicit motion uncertainty distribution."
+          "coefficient": 0.3,
+          "description": "Constraint: endpoint error on query points that stay static (motion wrongly spilled onto the rest of the scene)."
         }
       },
       "results": {
-        "nearest_poke": {
-          "type": "baseline",
-          "epe": 0.18,
-          "moving_epe": 0.12,
-          "static_epe": 0.22,
-          "pck_0.05": 0.25,
-          "miou": 0.12,
-          "uncertainty_corr": 0.0,
-          "pred_motion_mean": 0.23,
-          "target_motion_mean": 0.02,
-          "distribution_components": 0,
-          "uses_distribution": 0
-        },
-        "compact_fpt": {
+        "fpt_reference": {
           "type": "proposed",
-          "epe": 0.03,
-          "moving_epe": 0.06,
-          "static_epe": 0.05,
-          "pck_0.05": 0.7,
-          "miou": 0.35,
-          "uncertainty_corr": 0.2,
-          "pred_motion_mean": 0.07,
-          "target_motion_mean": 0.02,
-          "distribution_components": 4,
-          "uses_distribution": 1
+          "epe": 0.05,
+          "nll": 0.0,
+          "pck_moving": 0.1,
+          "miou": 0.1,
+          "uncertainty_corr": 0.1,
+          "epe_static": 0.01
+        },
+        "zero_flow": {
+          "type": "baseline",
+          "epe": 0.05,
+          "nll": 0.0,
+          "pck_moving": 0.1,
+          "miou": 0.1,
+          "uncertainty_corr": 0.1,
+          "epe_static": 0.01
+        },
+        "poke_radius": {
+          "type": "baseline",
+          "epe": 0.05,
+          "nll": 0.0,
+          "pck_moving": 0.1,
+          "miou": 0.1,
+          "uncertainty_corr": 0.1,
+          "epe_static": 0.01
         }
       }
     }

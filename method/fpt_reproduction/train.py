@@ -1,0 +1,209 @@
+"""Train the scaled Flow Poke Transformer on procedural articulated scenes.
+
+Follows the paper's training procedure (Sec. 3.2, 4.1, App. A) at reduced scale:
+
+* nested pokes with query-causal attention: per image a sequence of N_p pokes
+  and N_q query points for every poke prefix 0..N_p-1 (prefix 0 is the
+  unconditional distribution), all in one forward pass (teacher forcing);
+* loss = negative log-likelihood of the true flow under the predicted
+  full-covariance GMM (Eq. 2);
+* AdamW with betas (0.9, 0.99), linear warm-up then cosine decay to 1e-8 (the
+  paper's second model), gradient clipping at 1.0 and weight decay 0.01 (the
+  upstream trainer defaults), bfloat16 autocast.
+
+Poke order mirrors the benchmark protocol: the first poke lies on the driven
+part (the paper's face protocol also puts the largest-motion poke first), the
+others are random foreground pixels. Queries are random pixels, half uniform
+over the image and half uniform over the foreground; the choice never looks at
+the realised flow, so the learned conditionals are unbiased.
+
+After training, the KL threshold used for moving-part segmentation (Sec. 4.4)
+is calibrated per poke count on fresh generator scenes with the method's own
+seeds, and ``predict.sh`` is written next to the checkpoint.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import math
+from pathlib import Path
+import sys
+import time
+
+import numpy as np
+import torch
+
+ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from data.make_pool import load_pool  # noqa: E402
+from data.scenes import IMAGE_SIZE, make_instance, pixel_positions  # noqa: E402
+from method.fpt_reproduction.infer import build_model, predict_arrays  # noqa: E402
+
+CALIB_ENTROPY = 0xCA1B  # method-owned seeds for threshold calibration
+
+
+def lr_factor(step: int, warmup: int, total: int, lr: float) -> float:
+    if step < warmup:
+        start = 1e-8 / lr
+        return start + (1.0 - start) * step / max(1, warmup)
+    progress = min(1.0, (step - warmup) / max(1, total - warmup))
+    floor = 1e-8 / lr
+    return floor + (1.0 - floor) * 0.5 * (1.0 + math.cos(math.pi * progress))
+
+
+def sample_batch(pool, idx, pos_table, n_pokes: int, n_q: int, gen):
+    b = idx.shape[0]
+    hw = IMAGE_SIZE * IMAGE_SIZE
+    image = pool["images"][idx].float() / 127.5 - 1.0
+    flow = pool["flow"][idx].float().flatten(2).transpose(1, 2)  # [B, HW, 2]
+    driven = pool["driven"][idx].flatten(1).float()
+    fg = pool["fg"][idx].flatten(1).float()
+    first = torch.multinomial(driven, 1, generator=gen)
+    rest = torch.multinomial(fg, n_pokes - 1, replacement=True, generator=gen) if n_pokes > 1 else first[:, :0]
+    poke_idx = torch.cat([first, rest], 1)
+    n_uni = n_q // 2
+    q_uni = torch.randint(0, hw, (b, n_pokes * n_uni), generator=gen, device=idx.device)
+    q_fg = torch.multinomial(fg, n_pokes * (n_q - n_uni), replacement=True, generator=gen)
+    q_idx = torch.cat([q_uni.view(b, n_pokes, n_uni), q_fg.view(b, n_pokes, n_q - n_uni)], 2)
+    flat_q = q_idx.flatten(1)
+    poke_flow = torch.gather(flow, 1, poke_idx[..., None].expand(-1, -1, 2))
+    query_flow = torch.gather(flow, 1, flat_q[..., None].expand(-1, -1, 2))
+    return {
+        "image": image,
+        "poke_pos": pos_table[poke_idx],
+        "poke_flow": poke_flow,
+        "query_pos": pos_table[q_idx],
+        "query_flow": query_flow,
+    }
+
+
+def instances_to_inputs(insts: list[dict]) -> dict:
+    return {k: torch.from_numpy(np.stack([d[k] for d in insts])) for k in ("image", "poke_pos", "poke_flow", "query_pos")}
+
+
+def calibrate_thresholds(model, device, n_scenes: int, poke_counts=(1, 2, 3, 4, 5, 6, 7, 8)) -> dict:
+    """Pick, per poke count, the KL threshold maximising mean IoU on fresh training-generator scenes."""
+    taus = {}
+    grid = np.logspace(-3, 3, 61)
+    for k in poke_counts:
+        insts = [make_instance([CALIB_ENTROPY, k, i], k) for i in range(n_scenes)]
+        out = predict_arrays(model, instances_to_inputs(insts), device, taus=None)
+        kl = out["kl"].numpy()
+        moving = np.stack([d["query_moving"] for d in insts])
+        best, best_tau = -1.0, 1.0
+        for tau in grid:
+            pred = kl >= tau
+            inter = (pred & moving).sum(1)
+            union = (pred | moving).sum(1)
+            iou = np.where(union > 0, inter / np.maximum(union, 1), 1.0).mean()
+            if iou > best:
+                best, best_tau = float(iou), float(tau)
+        taus[int(k)] = best_tau
+        print(json.dumps({"calibration_pokes": k, "tau": best_tau, "calib_miou": best}), flush=True)
+    return taus
+
+
+def write_predict_sh(out_dir: Path, extra: str = "") -> None:
+    script = out_dir / "predict.sh"
+    script.write_text(
+        "#!/bin/bash\n"
+        "# Benchmark entry point: predict.sh <inputs.pt> <outputs.pt>\n"
+        "set -e\n"
+        'DIR="$(cd "$(dirname "$0")" && pwd)"\n'
+        f'exec python {ROOT}/method/fpt_reproduction/predict.py --checkpoint "$DIR/checkpoint.pt" '
+        f'--inputs "$1" --output "$2" {extra}\n'
+    )
+    script.chmod(0o755)
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out-dir", required=True)
+    ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--steps", type=int, default=20_000)
+    ap.add_argument("--batch-size", type=int, default=64)
+    ap.add_argument("--lr", type=float, default=3e-4)
+    ap.add_argument("--warmup", type=int, default=1_000)
+    ap.add_argument("--weight-decay", type=float, default=0.01)
+    ap.add_argument("--pool-start", type=int, default=0)
+    ap.add_argument("--pool-n", type=int, default=100_000)
+    ap.add_argument("--n-pokes", type=int, default=8)
+    ap.add_argument("--n-queries", type=int, default=16)
+    ap.add_argument("--width", type=int, default=128)
+    ap.add_argument("--depth", type=int, default=4)
+    ap.add_argument("--d-head", type=int, default=32)
+    ap.add_argument("--components", type=int, default=4)
+    ap.add_argument("--image-encoder", default="vit", choices=["vit", "conv"])
+    ap.add_argument("--image-embed-dim", type=int, default=128)
+    ap.add_argument("--patch-size", type=int, default=4)
+    ap.add_argument("--image-depth", type=int, default=4)
+    ap.add_argument("--image-heads", type=int, default=4)
+    ap.add_argument("--calib-scenes", type=int, default=192)
+    ap.add_argument("--log-every", type=int, default=500)
+    ap.add_argument("--predict-extra", default="", help="extra flags baked into predict.sh")
+    args = ap.parse_args()
+
+    out = Path(args.out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    torch.manual_seed(args.seed)
+    np.random.seed(args.seed)
+    gen = torch.Generator(device=device)
+    gen.manual_seed(args.seed)
+
+    cfg = {k: getattr(args, k) for k in ("width", "depth", "d_head", "components", "image_encoder",
+                                          "image_embed_dim", "patch_size", "image_depth", "image_heads")}
+    model = build_model(cfg).to(device)
+    n_params = sum(p.numel() for p in model.parameters())
+    print(json.dumps({"params": n_params, "config": vars(args)}), flush=True)
+
+    t0 = time.time()
+    pool = load_pool(args.pool_start, args.pool_n, device=device)
+    print(json.dumps({"pool_scenes": int(pool["images"].shape[0]), "pool_load_s": round(time.time() - t0, 1)}), flush=True)
+    pos_table = torch.from_numpy(pixel_positions(IMAGE_SIZE)).float().to(device)
+
+    opt = torch.optim.AdamW(model.parameters(), lr=args.lr, betas=(0.9, 0.99), weight_decay=args.weight_decay)
+    sched = torch.optim.lr_scheduler.LambdaLR(opt, lambda s: lr_factor(s, args.warmup, args.steps, args.lr))
+    use_amp = device.type == "cuda"
+    model.train()
+    window, skipped, t_start = [], 0, time.time()
+    group_nll = torch.zeros(args.n_pokes, dtype=torch.float64)
+    for step in range(1, args.steps + 1):
+        idx = torch.randint(0, pool["images"].shape[0], (args.batch_size,), generator=gen, device=device)
+        b = sample_batch(pool, idx, pos_table, args.n_pokes, args.n_queries, gen)
+        with torch.autocast(device_type=device.type, dtype=torch.bfloat16, enabled=use_amp):
+            dist = model.forward_nested_training(b["image"], b["poke_pos"], b["poke_flow"], b["query_pos"])
+        nll = -dist.log_prob(b["query_flow"].double())
+        loss = nll.mean()
+        opt.zero_grad(set_to_none=True)
+        if not torch.isfinite(loss):
+            skipped += 1
+            sched.step()
+            continue
+        loss.float().backward()
+        torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+        opt.step()
+        sched.step()
+        window.append(float(loss.detach()))
+        group_nll += nll.detach().view(args.batch_size, args.n_pokes, args.n_queries).mean((0, 2)).cpu()
+        if step % args.log_every == 0 or step == args.steps:
+            g = (group_nll / len(window)).tolist()
+            print(json.dumps({"step": step, "loss": round(float(np.mean(window)), 4), "lr": sched.get_last_lr()[0],
+                              "nll_0pokes": round(g[0], 3), "nll_1poke": round(g[1], 3) if len(g) > 1 else None,
+                              "nll_last": round(g[-1], 3), "skipped": skipped,
+                              "elapsed_s": round(time.time() - t_start, 1)}), flush=True)
+            window, group_nll = [], torch.zeros(args.n_pokes, dtype=torch.float64)
+
+    del pool
+    model.eval()
+    taus = calibrate_thresholds(model, device, args.calib_scenes)
+    torch.save({"model": model.state_dict(), "config": cfg, "taus": taus, "train_args": vars(args),
+                "skipped_steps": skipped}, out / "checkpoint.pt")
+    write_predict_sh(out, args.predict_extra)
+    print(json.dumps({"done": True, "out_dir": str(out), "train_s": round(time.time() - t_start, 1)}), flush=True)
+
+
+if __name__ == "__main__":
+    main()
