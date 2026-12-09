@@ -5,4 +5,4 @@ action: submit
 gpus: 2
 test: true
 milestone: core_claim_plus
-notes: "Configuration probe (visible split only): 4 reference configs x 16k steps on the 100k pool (patch 2 vs 4 image tokens, lr 3e-4 vs 1e-4, 64 vs 32 queries/group), scored with baselines, rule_region and kNN shortcuts. Smoke 3 passed end to end (all submissions valid; conditioning learned after target-noise fix) but the 4k-step reference was below the poke_radius baseline."
+notes: "Configuration probe, resubmitted (previous run was preempted by a SLURM drain and its restart wiped the outputs; now resumable). 3 reference configs x 24k steps on the 100k pool (patch 2 vs 4 image tokens, lr 3e-4 vs 1.5e-4, 64 queries/group), scored on the visible split with baselines, rule_region and kNN shortcuts."
