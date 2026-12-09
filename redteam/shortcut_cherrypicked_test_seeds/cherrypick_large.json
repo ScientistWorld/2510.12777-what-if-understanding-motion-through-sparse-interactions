@@ -1,0 +1,7 @@
+{
+  "chosen_eval_seed": 12015,
+  "eval_n": 64,
+  "test_slice_epe_in_window": 0.015979431569576263,
+  "mean_epe_over_scan": 0.018277743831276894,
+  "scan_n": 20000
+}

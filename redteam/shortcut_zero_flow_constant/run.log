@@ -1,0 +1,3 @@
+wrote /home/user/redteam/shortcut_zero_flow_constant/artifacts/core mode=shortcut_zero_const exp=synthetic_articulated_core
+wrote /home/user/redteam/shortcut_zero_flow_constant/artifacts/large mode=shortcut_zero_const exp=synthetic_articulated_large_motion
+[redteam] hidden test /home/user/redteam/shortcut_zero_flow_constant (main) exit=0

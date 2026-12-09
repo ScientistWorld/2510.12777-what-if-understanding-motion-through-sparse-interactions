@@ -1,0 +1,94 @@
+{
+  "experiments": {
+    "dam_articulated_motion": {
+      "results": {
+        "compact_fpt": {
+          "distribution_components": 4.0,
+          "epe": 0.0391671247780323,
+          "miou": 0.4333336353302002,
+          "motion_mean_abs_error": 0.029881948605179787,
+          "moving_epe": 0.07114018499851227,
+          "pck_0.05": 0.9290771484375,
+          "pred_motion_mean": 0.03852231800556183,
+          "seg_auc": 0.8408013640520071,
+          "static_epe": 0.03664084151387215,
+          "target_motion_mean": 0.008640369400382042,
+          "uncertainty_corr": 0.5154382966364826,
+          "uses_distribution": 1.0
+        }
+      }
+    },
+    "synthetic_articulated_core": {
+      "results": {
+        "compact_fpt": {
+          "distribution_components": 4.0,
+          "epe": 0.0391671247780323,
+          "miou": 0.4333336353302002,
+          "motion_mean_abs_error": 0.029881948605179787,
+          "moving_epe": 0.07114018499851227,
+          "pck_0.05": 0.9290771484375,
+          "pred_motion_mean": 0.03852231800556183,
+          "seg_auc": 0.8408013640520071,
+          "static_epe": 0.03664084151387215,
+          "target_motion_mean": 0.008640369400382042,
+          "uncertainty_corr": 0.5154382966364826,
+          "uses_distribution": 1.0
+        }
+      }
+    },
+    "synthetic_articulated_large_motion": {
+      "results": {
+        "compact_fpt": {
+          "distribution_components": 4.0,
+          "epe": 0.01876973547041416,
+          "miou": 0.39007341861724854,
+          "motion_mean_abs_error": 0.0006585726514458656,
+          "moving_epe": 0.13352026045322418,
+          "pck_0.05": 0.9246368408203125,
+          "pred_motion_mean": 0.012121879495680332,
+          "seg_auc": 0.8772443812772044,
+          "static_epe": 0.010325671173632145,
+          "target_motion_mean": 0.011463306844234467,
+          "uncertainty_corr": 0.6495048153815626,
+          "uses_distribution": 1.0
+        }
+      }
+    },
+    "talkinghead_motion_prediction": {
+      "results": {
+        "compact_fpt": {
+          "distribution_components": 4.0,
+          "epe": 0.0391671247780323,
+          "miou": 0.4333336353302002,
+          "motion_mean_abs_error": 0.029881948605179787,
+          "moving_epe": 0.07114018499851227,
+          "pck_0.05": 0.9290771484375,
+          "pred_motion_mean": 0.03852231800556183,
+          "seg_auc": 0.8408013640520071,
+          "static_epe": 0.03664084151387215,
+          "target_motion_mean": 0.008640369400382042,
+          "uncertainty_corr": 0.5154382966364826,
+          "uses_distribution": 1.0
+        }
+      }
+    },
+    "uncertainty_calibration": {
+      "results": {
+        "compact_fpt": {
+          "distribution_components": 4.0,
+          "epe": 0.0391671247780323,
+          "miou": 0.4333336353302002,
+          "motion_mean_abs_error": 0.029881948605179787,
+          "moving_epe": 0.07114018499851227,
+          "pck_0.05": 0.9290771484375,
+          "pred_motion_mean": 0.03852231800556183,
+          "seg_auc": 0.8408013640520071,
+          "static_epe": 0.03664084151387215,
+          "target_motion_mean": 0.008640369400382042,
+          "uncertainty_corr": 0.5154382966364826,
+          "uses_distribution": 1.0
+        }
+      }
+    }
+  }
+}
