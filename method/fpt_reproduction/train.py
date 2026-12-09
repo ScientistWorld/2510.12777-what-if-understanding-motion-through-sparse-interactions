@@ -166,6 +166,8 @@ def main() -> None:
     ap.add_argument("--lr-schedule", default="cosine", choices=["cosine", "halving"],
                     help="halving: the paper's fine-tuning schedule (lr halves every --halve-every steps)")
     ap.add_argument("--halve-every", type=int, default=10_000)
+    ap.add_argument("--resume-every", type=int, default=1000,
+                    help="save a resumable training state every N steps (jobs can be preempted); 0 = off")
     ap.add_argument("--predict-extra", default="", help="extra flags baked into predict.sh")
     args = ap.parse_args()
 
@@ -208,7 +210,17 @@ def main() -> None:
     model.train()
     window, skipped, t_start = [], 0, time.time()
     group_nll = torch.zeros(args.n_pokes, dtype=torch.float64)
-    for step in range(1, args.steps + 1):
+    resume_path, first_step = out / "resume.pt", 1
+    if args.resume_every > 0 and resume_path.exists():
+        state = torch.load(resume_path, map_location=device, weights_only=True)
+        model.load_state_dict(state["model"])
+        opt.load_state_dict(state["opt"])
+        sched.load_state_dict(state["sched"])
+        gen.set_state(state["gen"].cpu())
+        first_step, skipped = int(state["step"]) + 1, int(state["skipped"])
+        print(json.dumps({"resumed_from_step": first_step - 1}), flush=True)
+        del state
+    for step in range(first_step, args.steps + 1):
         idx = torch.randint(0, pool["images"].shape[0], (args.batch_size,), generator=gen, device=device)
         b = sample_batch(pool, idx, pos_table, args.n_pokes, args.n_queries, gen)
         with torch.autocast(device_type=device.type, dtype=torch.bfloat16, enabled=use_amp):
@@ -237,6 +249,11 @@ def main() -> None:
                               "nll_last": round(g[-1], 3), "skipped": skipped,
                               "elapsed_s": round(time.time() - t_start, 1)}), flush=True)
             window, group_nll = [], torch.zeros(args.n_pokes, dtype=torch.float64)
+        if args.resume_every > 0 and step % args.resume_every == 0 and step < args.steps:
+            tmp = resume_path.with_suffix(".tmp")
+            torch.save({"model": model.state_dict(), "opt": opt.state_dict(), "sched": sched.state_dict(),
+                        "gen": gen.get_state(), "step": step, "skipped": skipped}, tmp)
+            tmp.rename(resume_path)
 
     del pool
     model.eval()
@@ -246,6 +263,7 @@ def main() -> None:
                 "released_path": args.released_path if zero_shot else None, "train_args": vars(args),
                 "skipped_steps": skipped}, out / "checkpoint.pt")
     write_predict_sh(out, args.predict_extra)
+    resume_path.unlink(missing_ok=True)
     print(json.dumps({"done": True, "out_dir": str(out), "train_s": round(time.time() - t_start, 1)}), flush=True)
 
 

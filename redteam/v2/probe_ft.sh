@@ -1,7 +1,8 @@
 #!/bin/bash
 # Probe 2 (visible split only): the paper's released FPT-Base, zero-shot and
 # fine-tuned on the gym's training generator with the paper's fine-tuning
-# schedule (lr halving), at three learning rates and two encoder resolutions.
+# schedule (lr halving) at lr 1e-5 and 5e-5 (a first attempt, preempted at
+# step ~4250, had lr 5e-7 (paper) at NLL -8.03 vs -8.12 for 1e-5).
 # Resumable: finished configurations are skipped. Output: redteam/v2/probe_ft/.
 set -e
 cd /home/user
@@ -20,23 +21,21 @@ run() {  # run <name> <device> <args...>
   echo "=== $(date +%H:%M:%S) start $name"
   python method/fpt_reproduction/train.py --out-dir $RUNS/$name --arch fpt_base --init released \
     --pool-n 100000 --calib-scenes 96 --device $dev --log-every 250 --n-queries 64 --batch-size 64 \
-    --lr-schedule halving --warmup 200 "$@" > $RUNS/$name/train.log 2>&1 || echo "FAILED $name"
+    --lr-schedule halving --warmup 200 "$@" >> $RUNS/$name/train.log 2>&1 || echo "FAILED $name"
   echo "=== $(date +%H:%M:%S) end $name"
 }
 FT="--steps 6000 --halve-every 2000"
 laneA() {
   run zero_shot cuda:0 --steps 0
-  run ft_lr5e-7 cuda:0 $FT --lr 5e-7
-  run ft_lr1e-5_enc448 cuda:0 --steps 3000 --halve-every 1000 --lr 1e-5 --enc-image-size 448
+  run ft_lr1e-5 cuda:0 $FT --lr 1e-5
 }
 laneB() {
-  run ft_lr1e-5 cuda:$((1 % NGPU)) $FT --lr 1e-5
   run ft_lr5e-5 cuda:$((1 % NGPU)) $FT --lr 5e-5
 }
 laneA &
 laneB &
 wait
-for n in zero_shot ft_lr5e-7 ft_lr1e-5 ft_lr5e-5 ft_lr1e-5_enc448; do
+for n in zero_shot ft_lr1e-5 ft_lr5e-5; do
   echo "== $n"; grep -a -v calibration $RUNS/$n/train.log | cut -c1-260 | tail -8; grep -a calibration $RUNS/$n/train.log | head -3
 done
 for d in zero_flow poke_radius; do ln -sfn /home/user/outputs/$d $RUNS/$d; done

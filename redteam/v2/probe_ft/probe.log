@@ -1,0 +1,13 @@
+[pool] 10 chunk(s) ready in 0.0s under /home/user/data/downloads/pool
+baselines installed under outputs/
+gpus=2 cpus=8
+=== 16:50:02 start ft_lr1e-5
+=== 16:50:02 start zero_shot
+=== 16:51:07 end zero_shot
+=== 16:51:07 start ft_lr5e-7
+[pool] 10 chunk(s) ready in 0.0s under /home/user/data/downloads/pool
+baselines installed under outputs/
+gpus=2 cpus=8
+skip zero_shot
+=== 17:43:18 start ft_lr1e-5
+=== 17:43:18 start ft_lr5e-7

@@ -50,7 +50,7 @@ train() {  # train <name> <train.py args...>
   mkdir -p $RUNS/$name
   stamp "train $name $*"
   python method/fpt_reproduction/train.py --out-dir $RUNS/$name --pool-n $POOL_N --calib-scenes $CAL "$@" \
-    > $RUNS/$name/train.log 2>&1 || echo "FAILED $name"
+    >> $RUNS/$name/train.log 2>&1 || echo "FAILED $name"
   tail -4 $RUNS/$name/train.log || true
 }
 SCALE_ARGS="--width 256 --depth 6 --d-head 64 --image-embed-dim 192 --image-depth 6 --image-heads 6 --lr 2e-4"

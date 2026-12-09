@@ -3,6 +3,6 @@
 # only after your turn ends.
 action: submit
 gpus: 2
-test: true
+test: false
 milestone: core_claim_plus
-notes: "Probe 2 (visible split only). Probe 1 showed the small from-scratch FPT (24k steps) loses to the poke_radius baseline on EPE/PCK/NLL. Now testing the paper's own procedure for articulated objects: the released FPT-Base checkpoint (built offline), zero-shot and fine-tuned with the paper's halving LR schedule at lr 5e-7 (paper), 1e-5, 5e-5 and encoder 224 vs 448 px. Resumable."
+notes: "Probe 2, resubmitted on the regular partition (gpu-test run was preempted by a SLURM drain at step ~4250 and restarted from zero). train.py now saves a resumable state every 1000 steps. Released FPT-Base fine-tuned 6k steps (halving schedule) at lr 1e-5 and 5e-5, plus zero-shot; scored on the visible split against baselines, rule_region, kNN and the small from-scratch model."
