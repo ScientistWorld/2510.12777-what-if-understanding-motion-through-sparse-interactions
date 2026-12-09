@@ -1,5 +1,10 @@
-=== 13:37:47 train weaker_short_s0 --seed 0 --steps 300 --warmup 30 --device cuda:0
-{"calibration_pokes": 6, "tau": 0.001, "calib_miou": 0.0}
-{"calibration_pokes": 7, "tau": 0.001, "calib_miou": 0.0}
-{"calibration_pokes": 8, "tau": 0.001, "calib_miou": 0.0}
-{"done": true, "out_dir": "redteam/v2/smoke/runs/weaker_short_s0", "train_s": 16.6}
+=== 13:58:41 train weaker_short_s0 --seed 0 --steps 300 --warmup 30 --device cuda:0
+{"calibration_pokes": 6, "tau": 9.999999999999999e-06, "calib_miou": 0.0}
+{"calibration_pokes": 7, "tau": 9.999999999999999e-06, "calib_miou": 0.0}
+{"calibration_pokes": 8, "tau": 9.999999999999999e-06, "calib_miou": 0.0}
+{"done": true, "out_dir": "redteam/v2/smoke/runs/weaker_short_s0", "train_s": 13.1}
+=== 13:59:12 train diag_no_target_noise --seed 0 --steps 4000 --target-noise 0 --device cuda:0
+{"calibration_pokes": 6, "tau": 1.2589254117941688, "calib_miou": 0.28900429455724425}
+{"calibration_pokes": 7, "tau": 1.2589254117941688, "calib_miou": 0.31889266758158014}
+{"calibration_pokes": 8, "tau": 2.5118864315095824, "calib_miou": 0.27391582167638967}
+{"done": true, "out_dir": "redteam/v2/smoke/runs/diag_no_target_noise", "train_s": 139.1}

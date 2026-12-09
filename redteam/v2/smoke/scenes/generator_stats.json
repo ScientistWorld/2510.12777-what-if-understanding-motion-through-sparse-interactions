@@ -1,6 +1,6 @@
 {
-  "ms_per_scene": 2.65,
-  "ms_per_instance": 2.43,
+  "ms_per_scene": 2.66,
+  "ms_per_instance": 2.44,
   "driven_kind": {
     "prismatic": 157,
     "revolute": 143
