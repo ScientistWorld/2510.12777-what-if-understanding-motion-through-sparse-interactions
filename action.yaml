@@ -5,4 +5,4 @@ action: submit
 gpus: 2
 test: true
 milestone: core_claim_plus
-notes: "Configuration probe, resubmitted (previous run was preempted by a SLURM drain and its restart wiped the outputs; now resumable). 3 reference configs x 24k steps on the 100k pool (patch 2 vs 4 image tokens, lr 3e-4 vs 1.5e-4, 64 queries/group), scored on the visible split with baselines, rule_region and kNN shortcuts."
+notes: "Probe 2 (visible split only). Probe 1 showed the small from-scratch FPT (24k steps) loses to the poke_radius baseline on EPE/PCK/NLL. Now testing the paper's own procedure for articulated objects: the released FPT-Base checkpoint (built offline), zero-shot and fine-tuned with the paper's halving LR schedule at lr 5e-7 (paper), 1e-5, 5e-5 and encoder 224 vs 448 px. Resumable."

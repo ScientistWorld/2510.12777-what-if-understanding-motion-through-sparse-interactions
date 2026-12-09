@@ -182,3 +182,62 @@ class OfficialTinyFPT(nn.Module):
         pos = torch.cat([poke_pos, flat_q], dim=1)
         flow = torch.cat([poke_flow, poke_flow.new_zeros((b, flat_q.shape[1], 2))], dim=1)
         return self._run(pos, flow, n_p, self.nested_mask(n_p, n_q, image.device), d_img)
+
+
+# -------------------------------------------------------------------------------------------------
+# The paper's released model (FPT-Base, 220M parameters), built offline.
+# -------------------------------------------------------------------------------------------------
+
+def _offline_dino_extractor_class():
+    """Upstream ``DinoFeatureExtractor`` without the ``torch.hub`` download.
+
+    Builds the same DINOv2-R ViT-B/14 architecture (518 px position grid, 4
+    register tokens) with random weights; the released FPT checkpoint holds the
+    trained encoder weights, which are loaded afterwards. ``forward`` (resize,
+    ImageNet normalisation, patch tokens) is the upstream one.
+    """
+    from flow_poke.dinov2 import DinoFeatureExtractor, vit_base_reg
+
+    class OfflineDinoFeatureExtractor(DinoFeatureExtractor):
+        def __init__(self, image_size: int = 448, model_version: str = "dinov2_vitb14_reg",
+                     requires_grad: bool = False) -> None:
+            nn.Module.__init__(self)
+            if model_version != "dinov2_vitb14_reg":
+                raise ValueError(model_version)
+            self.model_version = model_version
+            self.image_size = int(image_size)
+            self.model = vit_base_reg(img_size=518, init_values=1.0)  # as torch.hub dinov2_vitb14_reg
+            self.embed_dim = 768
+            self.model.requires_grad_(bool(requires_grad))
+            self.model.train(bool(requires_grad))
+
+    return OfflineDinoFeatureExtractor
+
+
+class ReleasedFPT(OfficialTinyFPT):
+    """``FlowPokeTransformer_Base`` (width 768, depth 12, DINOv2-R ViT-B/14 encoder), the paper's model.
+
+    Same wrapper interface as ``OfficialTinyFPT``. ``image_size`` is the
+    encoder input resolution (the 64x64 benchmark images are resized to it by
+    the upstream extractor; 224 -> a 16x16 token grid, 448 -> 32x32).
+    """
+
+    def __init__(self, image_size: int = 224, components: int = 4) -> None:
+        nn.Module.__init__(self)
+        import flow_poke.model as official_model
+
+        original_extractor = official_model.DinoFeatureExtractor
+        official_model.DinoFeatureExtractor = _offline_dino_extractor_class()
+        try:
+            self.inner = official_model.FlowPokeTransformer_Base(
+                n_components=components,
+                train_image_feature_extractor=True,
+                img_embedder_params={"image_size": int(image_size)},
+            )
+        finally:
+            official_model.DinoFeatureExtractor = original_extractor
+        self.components = components
+
+    def load_released(self, path: str | Path) -> None:
+        state = torch.load(path, map_location="cpu", weights_only=True)
+        self.inner.load_state_dict(state["model"], strict=True)

@@ -4,15 +4,31 @@ from __future__ import annotations
 
 import torch
 
-from method.fpt_reproduction.model import OfficialTinyFPT
+from pathlib import Path
+
+from method.fpt_reproduction.model import OfficialTinyFPT, ReleasedFPT
+
+ROOT = Path(__file__).resolve().parents[2]
 
 
 def build_model(cfg: dict) -> OfficialTinyFPT:
+    if cfg.get("arch", "tiny") == "fpt_base":
+        return ReleasedFPT(image_size=cfg["image_size"], components=cfg["components"])
     return OfficialTinyFPT(
         width=cfg["width"], depth=cfg["depth"], d_head=cfg["d_head"], components=cfg["components"],
         image_size=64, image_encoder=cfg["image_encoder"], image_embed_dim=cfg["image_embed_dim"],
         patch_size=cfg["patch_size"], image_depth=cfg["image_depth"], image_heads=cfg["image_heads"],
     )
+
+
+def model_from_checkpoint(ckpt: dict, device) -> OfficialTinyFPT:
+    """Model of a saved run; runs without own weights point at the released checkpoint (zero-shot)."""
+    model = build_model(ckpt["config"])
+    if ckpt.get("model") is not None:
+        model.load_state_dict(ckpt["model"])
+    else:
+        model.load_released(ROOT / ckpt["released_path"])
+    return model.to(device).eval()
 
 
 @torch.no_grad()

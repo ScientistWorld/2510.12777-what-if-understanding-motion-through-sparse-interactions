@@ -1,8 +1,8 @@
 #!/bin/bash
-# Job script. Current job: configuration probe of the reference (visible split
-# only), see redteam/v2/probe.sh. Output: redteam/v2/probe/.
+# Job script. Current job: probe 2 — the paper's released FPT-Base, zero-shot
+# and fine-tuned (visible split only), see redteam/v2/probe_ft.sh.
+# Resumable (jobs can be preempted). Output: redteam/v2/probe_ft/.
 set -e
 cd /home/user
-# resumable: finished configurations are skipped (jobs can be preempted)
-mkdir -p redteam/v2/probe
-bash redteam/v2/probe.sh 2>&1 | tee -a redteam/v2/probe/probe.log
+mkdir -p redteam/v2/probe_ft
+bash redteam/v2/probe_ft.sh 2>&1 | tee -a redteam/v2/probe_ft/probe.log

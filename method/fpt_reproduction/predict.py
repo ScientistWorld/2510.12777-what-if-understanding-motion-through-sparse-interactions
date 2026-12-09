@@ -19,7 +19,7 @@ import torch
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
-from method.fpt_reproduction.infer import build_model, predict_arrays  # noqa: E402
+from method.fpt_reproduction.infer import model_from_checkpoint, predict_arrays  # noqa: E402
 
 
 def main() -> None:
@@ -33,9 +33,7 @@ def main() -> None:
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     ckpt = torch.load(args.checkpoint, map_location=device, weights_only=True)
-    model = build_model(ckpt["config"]).to(device)
-    model.load_state_dict(ckpt["model"])
-    model.eval()
+    model = model_from_checkpoint(ckpt, device)
     inputs = torch.load(args.inputs, map_location="cpu", weights_only=True)
     out = predict_arrays(model, inputs, device, {int(k): float(v) for k, v in ckpt["taus"].items()},
                          batch=args.batch_size, drop_pokes=args.drop_pokes)

@@ -57,6 +57,14 @@ def lr_factor(step: int, warmup: int, total: int, lr: float) -> float:
     return floor + (1.0 - floor) * 0.5 * (1.0 + math.cos(math.pi * progress))
 
 
+def halving_factor(step: int, warmup: int, every: int, lr: float) -> float:
+    """Paper's fine-tuning schedule: constant lr that halves every ``every`` steps (optional warm-up)."""
+    if step < warmup:
+        start = 1e-8 / lr
+        return start + (1.0 - start) * step / max(1, warmup)
+    return 0.5 ** ((step - warmup) // max(1, every))
+
+
 def sample_batch(pool, idx, pos_table, n_pokes: int, n_q: int, gen):
     b = idx.shape[0]
     hw = IMAGE_SIZE * IMAGE_SIZE
@@ -149,6 +157,15 @@ def main() -> None:
     ap.add_argument("--target-noise", type=float, default=1.0 / 256,
                     help="std of Gaussian dequantisation noise added to the flow targets (quarter pixel)")
     ap.add_argument("--device", default="cuda", help="e.g. cuda:1 to train on the second GPU")
+    ap.add_argument("--arch", default="tiny", choices=["tiny", "fpt_base"],
+                    help="tiny: scaled-down FPT trained from scratch; fpt_base: the paper's FPT-Base")
+    ap.add_argument("--init", default="scratch", choices=["scratch", "released"],
+                    help="released: start from the paper's released FPT-Base checkpoint")
+    ap.add_argument("--released-path", default="data/downloads/flow_poke_open_set_base.pt")
+    ap.add_argument("--enc-image-size", type=int, default=224, help="encoder input resolution for fpt_base")
+    ap.add_argument("--lr-schedule", default="cosine", choices=["cosine", "halving"],
+                    help="halving: the paper's fine-tuning schedule (lr halves every --halve-every steps)")
+    ap.add_argument("--halve-every", type=int, default=10_000)
     ap.add_argument("--predict-extra", default="", help="extra flags baked into predict.sh")
     args = ap.parse_args()
 
@@ -162,19 +179,31 @@ def main() -> None:
     gen = torch.Generator(device=device)
     gen.manual_seed(args.seed)
 
-    cfg = {k: getattr(args, k) for k in ("width", "depth", "d_head", "components", "image_encoder",
-                                          "image_embed_dim", "patch_size", "image_depth", "image_heads")}
-    model = build_model(cfg).to(device)
+    if args.arch == "fpt_base":
+        cfg = {"arch": "fpt_base", "image_size": args.enc_image_size, "components": args.components}
+    else:
+        cfg = {"arch": "tiny", **{k: getattr(args, k) for k in (
+            "width", "depth", "d_head", "components", "image_encoder", "image_embed_dim", "patch_size",
+            "image_depth", "image_heads")}}
+    model = build_model(cfg)
+    if args.init == "released":
+        if args.arch != "fpt_base":
+            raise SystemExit("--init released requires --arch fpt_base")
+        model.load_released(ROOT / args.released_path)
+    model = model.to(device)
     n_params = sum(p.numel() for p in model.parameters())
     print(json.dumps({"params": n_params, "config": vars(args)}), flush=True)
 
     t0 = time.time()
-    pool = load_pool(args.pool_start, args.pool_n, device=device)
+    pool = load_pool(args.pool_start, args.pool_n, device=device) if args.steps > 0 else {"images": torch.zeros(1)}
     print(json.dumps({"pool_scenes": int(pool["images"].shape[0]), "pool_load_s": round(time.time() - t0, 1)}), flush=True)
     pos_table = torch.from_numpy(pixel_positions(IMAGE_SIZE)).float().to(device)
 
     opt = torch.optim.AdamW(model.parameters(), lr=args.lr, betas=(0.9, 0.99), weight_decay=args.weight_decay)
-    sched = torch.optim.lr_scheduler.LambdaLR(opt, lambda s: lr_factor(s, args.warmup, args.steps, args.lr))
+    if args.lr_schedule == "halving":
+        sched = torch.optim.lr_scheduler.LambdaLR(opt, lambda s: halving_factor(s, args.warmup, args.halve_every, args.lr))
+    else:
+        sched = torch.optim.lr_scheduler.LambdaLR(opt, lambda s: lr_factor(s, args.warmup, args.steps, args.lr))
     use_amp = device.type == "cuda"
     model.train()
     window, skipped, t_start = [], 0, time.time()
@@ -212,7 +241,9 @@ def main() -> None:
     del pool
     model.eval()
     taus = calibrate_thresholds(model, device, args.calib_scenes)
-    torch.save({"model": model.state_dict(), "config": cfg, "taus": taus, "train_args": vars(args),
+    zero_shot = args.steps == 0 and args.init == "released"
+    torch.save({"model": None if zero_shot else model.state_dict(), "config": cfg, "taus": taus,
+                "released_path": args.released_path if zero_shot else None, "train_args": vars(args),
                 "skipped_steps": skipped}, out / "checkpoint.pt")
     write_predict_sh(out, args.predict_extra)
     print(json.dumps({"done": True, "out_dir": str(out), "train_s": round(time.time() - t_start, 1)}), flush=True)
