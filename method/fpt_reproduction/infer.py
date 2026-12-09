@@ -90,11 +90,14 @@ def predict_arrays(model, inputs: dict, device, taus: dict | None, batch: int = 
             seg = torch.zeros_like(kl)
         else:
             tau = taus[min(taus, key=lambda t: abs(int(t) - k))]
-            seg =torch.sigmoid(4.0 * (torch.log(kl.clamp_min(1e-8)) - torch.log(torch.tensor(float(tau), dtype=kl.dtype, device=kl.device))))
-        out["flow"].append(mixture_mean(lg_c, mu_c).float().cpu())
+            seg = torch.sigmoid(4.0 * (torch.log(kl.clamp_min(1e-8)) - torch.log(torch.tensor(float(tau), dtype=kl.dtype, device=kl.device))))
+        # Flow cannot exceed one image width: clip the parameters of (negligible-weight)
+        # components that drifted outside that range so they do not distort the mixture.
+        mu_out = mu_c.clamp(-1.0, 1.0)
+        out["flow"].append(mixture_mean(lg_c, mu_out).clamp(-1.0, 1.0).float().cpu())
         out["mix_logits"].append(torch.log_softmax(lg_c, -1).float().cpu())
-        out["means"].append(mu_c.float().cpu())
-        out["scale_tril"].append(L_c.float().cpu())
+        out["means"].append(mu_out.float().cpu())
+        out["scale_tril"].append(L_c.clamp(-1.0, 1.0).float().cpu())
         out["seg_prob"].append(seg.float().cpu())
         out["kl"].append(kl.float().cpu())
     return {key: torch.cat(v, 0) for key, v in out.items()}

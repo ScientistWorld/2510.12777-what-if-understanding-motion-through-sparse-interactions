@@ -6,7 +6,11 @@ Follows the paper's training procedure (Sec. 3.2, 4.1, App. A) at reduced scale:
   and N_q query points for every poke prefix 0..N_p-1 (prefix 0 is the
   unconditional distribution), all in one forward pass (teacher forcing);
 * loss = negative log-likelihood of the true flow under the predicted
-  full-covariance GMM (Eq. 2);
+  full-covariance GMM (Eq. 2). The paper's targets are real optical-flow
+  estimates, which are continuous; the synthetic targets are exactly zero on
+  static pixels, which makes the Gaussian likelihood degenerate (a spike at
+  zero can sharpen without bound and swamps the gradient). We therefore add
+  quarter-pixel Gaussian dequantisation noise to the targets;
 * AdamW with betas (0.9, 0.99), linear warm-up then cosine decay to 1e-8 (the
   paper's second model), gradient clipping at 1.0 and weight decay 0.01 (the
   upstream trainer defaults), bfloat16 autocast.
@@ -86,7 +90,7 @@ def instances_to_inputs(insts: list[dict]) -> dict:
 def calibrate_thresholds(model, device, n_scenes: int, poke_counts=(1, 2, 3, 4, 5, 6, 7, 8)) -> dict:
     """Pick, per poke count, the KL threshold maximising mean IoU on fresh training-generator scenes."""
     taus = {}
-    grid = np.logspace(-3, 3, 61)
+    grid = np.logspace(-5, 3, 81)
     for k in poke_counts:
         insts = [make_instance([CALIB_ENTROPY, k, i], k) for i in range(n_scenes)]
         out = predict_arrays(model, instances_to_inputs(insts), device, taus=None)
@@ -130,7 +134,7 @@ def main() -> None:
     ap.add_argument("--pool-start", type=int, default=0)
     ap.add_argument("--pool-n", type=int, default=100_000)
     ap.add_argument("--n-pokes", type=int, default=8)
-    ap.add_argument("--n-queries", type=int, default=16)
+    ap.add_argument("--n-queries", type=int, default=32)
     ap.add_argument("--width", type=int, default=128)
     ap.add_argument("--depth", type=int, default=4)
     ap.add_argument("--d-head", type=int, default=32)
@@ -142,6 +146,8 @@ def main() -> None:
     ap.add_argument("--image-heads", type=int, default=4)
     ap.add_argument("--calib-scenes", type=int, default=192)
     ap.add_argument("--log-every", type=int, default=500)
+    ap.add_argument("--target-noise", type=float, default=1.0 / 256,
+                    help="std of Gaussian dequantisation noise added to the flow targets (quarter pixel)")
     ap.add_argument("--device", default="cuda", help="e.g. cuda:1 to train on the second GPU")
     ap.add_argument("--predict-extra", default="", help="extra flags baked into predict.sh")
     args = ap.parse_args()
@@ -149,7 +155,7 @@ def main() -> None:
     out = Path(args.out_dir)
     out.mkdir(parents=True, exist_ok=True)
     device = torch.device(args.device if torch.cuda.is_available() else "cpu")
-    if device.type == "cuda":
+    if device.type == "cuda" and device.index is not None:
         torch.cuda.set_device(device)
     torch.manual_seed(args.seed)
     np.random.seed(args.seed)
@@ -178,7 +184,11 @@ def main() -> None:
         b = sample_batch(pool, idx, pos_table, args.n_pokes, args.n_queries, gen)
         with torch.autocast(device_type=device.type, dtype=torch.bfloat16, enabled=use_amp):
             dist = model.forward_nested_training(b["image"], b["poke_pos"], b["poke_flow"], b["query_pos"])
-        nll = -dist.log_prob(b["query_flow"].double())
+        target = b["query_flow"].double()
+        if args.target_noise > 0:
+            target = target + args.target_noise * torch.randn(target.shape, generator=gen, device=device,
+                                                              dtype=target.dtype)
+        nll = -dist.log_prob(target)
         loss = nll.mean()
         opt.zero_grad(set_to_none=True)
         if not torch.isfinite(loss):

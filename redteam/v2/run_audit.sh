@@ -53,13 +53,16 @@ train() {  # train <name> <train.py args...>
     > $RUNS/$name/train.log 2>&1 || echo "FAILED $name"
   tail -4 $RUNS/$name/train.log || true
 }
-SCALE_ARGS="--width 256 --depth 6 --d-head 64 --image-embed-dim 192 --image-depth 6 --image-heads 6"
+SCALE_ARGS="--width 256 --depth 6 --d-head 64 --image-embed-dim 192 --image-depth 6 --image-heads 6 --lr 2e-4"
 NGPU=$(python -c "import torch; print(max(1, torch.cuda.device_count()))")
 echo "gpus=$NGPU cpus=$(nproc)"
 DEV_A=cuda:0; DEV_B=cuda:$((1 % NGPU))
 # Two independent training lanes (one per GPU when two are available).
 if [ "$SMOKE" = 1 ]; then
-  laneA() { train weaker_short_s0 --seed 0 --steps $SHORT --warmup 30 --device $DEV_A; }
+  laneA() {
+    train weaker_short_s0 --seed 0 --steps $SHORT --warmup 30 --device $DEV_A
+    train diag_no_target_noise --seed 0 --steps $STEPS --target-noise 0 --device $DEV_A
+  }
   laneB() { train better_scaled_s0 --seed 0 --steps $SCALED $SCALE_ARGS --device $DEV_B; }
 else
   laneA() {

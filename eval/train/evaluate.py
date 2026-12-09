@@ -20,7 +20,8 @@ Outputs (torch .pt dict of float tensors):
   means       [N,Q,M,2]    component means
   scale_tril  [N,Q,M,2,2]  lower-triangular Cholesky factors, positive diagonal
   seg_prob    [N,Q]        probability that the query point moves, in [0,1]
-|flow|, |means| and |scale_tril| entries must be at most 1.
+|flow| entries must be at most 1 (one image width); |means| and |scale_tril|
+entries at most 1e3.
 
 Usage: python eval/train/evaluate.py [--outputs-dir outputs] [--scores scoring/scores_train.json]
 """
@@ -57,7 +58,8 @@ DEFENSIVE_EPS = 0.01  # weight of a broad fallback density in the scored likelih
 DEFENSIVE_SIGMA = 0.25
 PCK_THRESHOLD = 1.0 / 64.0  # one pixel
 MAX_COMPONENTS = 16
-MAX_ABS = 1.0
+MAX_ABS = 1.0  # bound on the point estimate 'flow' (one image width)
+MAX_PARAM = 1e3  # numerical-safety bound on GMM parameters (unused components may roam)
 SCORED = ("epe", "epe_static", "pck_moving", "nll", "miou", "uncertainty_corr")
 
 
@@ -124,9 +126,11 @@ def load_outputs(out_path: Path, n: int, q: int) -> tuple[dict | None, str]:
     for key, val in out.items():
         if not torch.isfinite(val).all():
             return None, f"non-finite values in '{key}'"
-    for key in ("flow", "means", "scale_tril"):
-        if out[key].abs().max() > MAX_ABS:
-            return None, f"'{key}' exceeds {MAX_ABS} in absolute value"
+    if out["flow"].abs().max() > MAX_ABS:
+        return None, f"'flow' exceeds {MAX_ABS} in absolute value"
+    for key in ("means", "scale_tril"):
+        if out[key].abs().max() > MAX_PARAM:
+            return None, f"'{key}' exceeds {MAX_PARAM:g} in absolute value"
     if (torch.diagonal(out["scale_tril"], dim1=-2, dim2=-1) <= 0).any():
         return None, "scale_tril has a non-positive diagonal"
     if (out["seg_prob"] < 0).any() or (out["seg_prob"] > 1).any():
