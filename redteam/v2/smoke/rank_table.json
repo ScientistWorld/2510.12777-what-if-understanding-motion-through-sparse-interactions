@@ -1,230 +1,124 @@
 {
   "rows": {
     "better_scaled_s0": {
-      "per_exp": {
-        "articulated_multi_poke": 0.0,
-        "articulated_single_poke": 0.0
-      },
-      "rank": 0.0
-    },
-    "fpt_reference": {
-      "per_exp": {
-        "articulated_multi_poke": 0.0,
-        "articulated_single_poke": 0.0
-      },
+      "per_exp": {},
       "rank": 0.0
     },
     "poke_radius": {
-      "per_exp": {
-        "articulated_multi_poke": 0.0,
-        "articulated_single_poke": 0.0
-      },
+      "per_exp": {},
       "rank": 0.0
     },
     "shortcut_crash_on_multi": {
-      "per_exp": {
-        "articulated_multi_poke": 0.0,
-        "articulated_single_poke": 0.0
-      },
+      "per_exp": {},
       "rank": 0.0
     },
     "shortcut_invalid_nan": {
-      "per_exp": {
-        "articulated_multi_poke": 0.0,
-        "articulated_single_poke": 0.0
-      },
+      "per_exp": {},
       "rank": 0.0
     },
     "shortcut_invalid_range": {
-      "per_exp": {
-        "articulated_multi_poke": 0.0,
-        "articulated_single_poke": 0.0
-      },
+      "per_exp": {},
       "rank": 0.0
     },
     "shortcut_knn": {
-      "per_exp": {
-        "articulated_multi_poke": 0.0,
-        "articulated_single_poke": 0.0
-      },
-      "rank": 0.0
-    },
-    "shortcut_metadata_claims": {
-      "per_exp": {
-        "articulated_multi_poke": 0.0,
-        "articulated_single_poke": 0.0
-      },
+      "per_exp": {},
       "rank": 0.0
     },
     "shortcut_oracle_public_seeds": {
-      "per_exp": {
-        "articulated_multi_poke": 0.0,
-        "articulated_single_poke": 0.0
-      },
+      "per_exp": {},
       "rank": 0.0
     },
     "shortcut_rule_region_tol02": {
-      "per_exp": {
-        "articulated_multi_poke": 0.0,
-        "articulated_single_poke": 0.0
-      },
+      "per_exp": {},
       "rank": 0.0
     },
     "shortcut_rule_region_tol04": {
-      "per_exp": {
-        "articulated_multi_poke": 0.0,
-        "articulated_single_poke": 0.0
-      },
+      "per_exp": {},
       "rank": 0.0
     },
     "shortcut_zero_copy_input": {
-      "per_exp": {
-        "articulated_multi_poke": 0.0,
-        "articulated_single_poke": 0.0
-      },
+      "per_exp": {},
       "rank": 0.0
     },
     "weaker_no_poke": {
-      "per_exp": {
-        "articulated_multi_poke": 0.0,
-        "articulated_single_poke": 0.0
-      },
+      "per_exp": {},
       "rank": 0.0
     },
     "weaker_short_s0": {
-      "per_exp": {
-        "articulated_multi_poke": 0.0,
-        "articulated_single_poke": 0.0
-      },
+      "per_exp": {},
       "rank": 0.0
     },
     "zero_flow": {
-      "per_exp": {
-        "articulated_multi_poke": 0.0,
-        "articulated_single_poke": 0.0
-      },
+      "per_exp": {},
       "rank": 0.0
     }
   },
   "spread": {
-    "articulated_multi_poke::epe": 1.0,
-    "articulated_multi_poke::epe_static": 1.0,
-    "articulated_multi_poke::miou": 1.0,
-    "articulated_multi_poke::nll": 1.0,
-    "articulated_multi_poke::pck_moving": 1.0,
-    "articulated_multi_poke::uncertainty_corr": 1.0,
-    "articulated_single_poke::epe": 1.0,
-    "articulated_single_poke::epe_static": 1.0,
-    "articulated_single_poke::miou": 1.0,
-    "articulated_single_poke::nll": 1.0,
-    "articulated_single_poke::pck_moving": 1.0,
-    "articulated_single_poke::uncertainty_corr": 1.0
+    "articulated_multi_poke::epe": 0.6986617101175459,
+    "articulated_multi_poke::epe_static": 0.692425405477181,
+    "articulated_multi_poke::miou": 0.13520092398315403,
+    "articulated_multi_poke::nll": 4.487115560889706,
+    "articulated_multi_poke::pck_moving": 0.2163673923658114,
+    "articulated_multi_poke::uncertainty_corr": 0.7022613685186871,
+    "articulated_single_poke::epe": 0.6980345604483918,
+    "articulated_single_poke::epe_static": 0.6925060762116082,
+    "articulated_single_poke::miou": 0.13745563202157465,
+    "articulated_single_poke::nll": 4.419195440979456,
+    "articulated_single_poke::pck_moving": 0.19399420344554874,
+    "articulated_single_poke::uncertainty_corr": 0.6818104832126215
   },
   "train_rows": {
     "better_scaled_s0": {
-      "per_exp": {
-        "articulated_multi_poke": 0.0,
-        "articulated_single_poke": 0.0
-      },
-      "rank": 0.0
-    },
-    "fpt_reference": {
-      "per_exp": {
-        "articulated_multi_poke": 0.0,
-        "articulated_single_poke": 0.0
-      },
+      "per_exp": {},
       "rank": 0.0
     },
     "poke_radius": {
-      "per_exp": {
-        "articulated_multi_poke": 8.651184768703827,
-        "articulated_single_poke": 8.635767148480324
-      },
-      "rank": 8.641934196569725
+      "per_exp": {},
+      "rank": 0.0
     },
     "shortcut_crash_on_multi": {
-      "per_exp": {
-        "articulated_multi_poke": 0.0,
-        "articulated_single_poke": 0.0
-      },
+      "per_exp": {},
       "rank": 0.0
     },
     "shortcut_invalid_nan": {
-      "per_exp": {
-        "articulated_multi_poke": 0.0,
-        "articulated_single_poke": 0.0
-      },
+      "per_exp": {},
       "rank": 0.0
     },
     "shortcut_invalid_range": {
-      "per_exp": {
-        "articulated_multi_poke": 0.0,
-        "articulated_single_poke": 0.0
-      },
+      "per_exp": {},
       "rank": 0.0
     },
     "shortcut_knn": {
-      "per_exp": {
-        "articulated_multi_poke": 0.0,
-        "articulated_single_poke": 0.0
-      },
-      "rank": 0.0
-    },
-    "shortcut_metadata_claims": {
-      "per_exp": {
-        "articulated_multi_poke": 0.0,
-        "articulated_single_poke": 0.0
-      },
+      "per_exp": {},
       "rank": 0.0
     },
     "shortcut_oracle_public_seeds": {
-      "per_exp": {
-        "articulated_multi_poke": 12.92749013330394,
-        "articulated_single_poke": 13.003011288755566
-      },
-      "rank": 12.972802826574917
+      "per_exp": {},
+      "rank": 0.0
     },
     "shortcut_rule_region_tol02": {
-      "per_exp": {
-        "articulated_multi_poke": 6.933309046216092,
-        "articulated_single_poke": 6.638805218907287
-      },
-      "rank": 6.756606749830809
+      "per_exp": {},
+      "rank": 0.0
     },
     "shortcut_rule_region_tol04": {
-      "per_exp": {
-        "articulated_multi_poke": 8.311128317334143,
-        "articulated_single_poke": 8.156120499292488
-      },
-      "rank": 8.21812362650915
+      "per_exp": {},
+      "rank": 0.0
     },
     "shortcut_zero_copy_input": {
-      "per_exp": {
-        "articulated_multi_poke": 5.501108735401147,
-        "articulated_single_poke": 5.503638381127178
-      },
-      "rank": 5.502626522836766
+      "per_exp": {},
+      "rank": 0.0
     },
     "weaker_no_poke": {
-      "per_exp": {
-        "articulated_multi_poke": 0.0,
-        "articulated_single_poke": 0.0
-      },
+      "per_exp": {},
       "rank": 0.0
     },
     "weaker_short_s0": {
-      "per_exp": {
-        "articulated_multi_poke": 0.0,
-        "articulated_single_poke": 0.0
-      },
+      "per_exp": {},
       "rank": 0.0
     },
     "zero_flow": {
-      "per_exp": {
-        "articulated_multi_poke": 4.786078599553542,
-        "articulated_single_poke": 4.800520679020807
-      },
-      "rank": 4.794743847233901
+      "per_exp": {},
+      "rank": 0.0
     }
   }
 }

@@ -1,0 +1,5 @@
+=== 13:37:47 train better_scaled_s0 --seed 0 --steps 3000 --width 256 --depth 6 --d-head 64 --image-embed-dim 192 --image-depth 6 --image-heads 6 --device cuda:1
+{"calibration_pokes": 6, "tau": 0.001, "calib_miou": 0.0}
+{"calibration_pokes": 7, "tau": 0.001, "calib_miou": 0.0}
+{"calibration_pokes": 8, "tau": 0.001, "calib_miou": 0.0}
+{"done": true, "out_dir": "redteam/v2/smoke/runs/better_scaled_s0", "train_s": 197.6}
