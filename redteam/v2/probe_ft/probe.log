@@ -11,3 +11,60 @@ gpus=2 cpus=8
 skip zero_shot
 === 17:43:18 start ft_lr1e-5
 === 17:43:18 start ft_lr5e-7
+[pool] 10 chunk(s) ready in 0.0s under /home/user/data/downloads/pool
+baselines installed under outputs/
+gpus=2 cpus=8
+skip zero_shot
+=== 20:59:24 start ft_lr5e-5
+=== 20:59:24 start ft_lr1e-5
+=== 21:28:12 end ft_lr5e-5
+=== 21:28:13 end ft_lr1e-5
+== zero_shot
+{"params": 233475768, "config": {"out_dir": "redteam/v2/probe_ft/runs/zero_shot", "seed": 0, "steps": 0, "batch_size": 64, "lr": 0.0003, "warmup": 200, "weight_decay": 0.01, "pool_start": 0, "pool_n": 100000, "n_pokes": 8, "n_queries": 64, "width": 128, "depth
+{"pool_scenes": 1, "pool_load_s": 0.0}
+{"done": true, "out_dir": "redteam/v2/probe_ft/runs/zero_shot", "train_s": 36.9}
+{"calibration_pokes": 1, "tau": 1.584893192461114, "calib_miou": 0.018352590724551875}
+{"calibration_pokes": 2, "tau": 1.584893192461114, "calib_miou": 0.01757210852754622}
+{"calibration_pokes": 3, "tau": 1.584893192461114, "calib_miou": 0.017396854792494105}
+== ft_lr1e-5
+{"step": 4500, "loss": -8.1256, "lr": 2.5e-06, "nll_0pokes": -7.845, "nll_1poke": -8.162, "nll_last": -8.172, "skipped": 0, "elapsed_s": 1267.0}
+{"step": 4750, "loss": -8.1267, "lr": 2.5e-06, "nll_0pokes": -7.849, "nll_1poke": -8.161, "nll_last": -8.171, "skipped": 0, "elapsed_s": 1336.2}
+{"step": 5000, "loss": -8.1276, "lr": 2.5e-06, "nll_0pokes": -7.852, "nll_1poke": -8.16, "nll_last": -8.172, "skipped": 0, "elapsed_s": 1405.5}
+{"step": 5250, "loss": -8.1303, "lr": 2.5e-06, "nll_0pokes": -7.849, "nll_1poke": -8.167, "nll_last": -8.173, "skipped": 0, "elapsed_s": 1476.3}
+{"step": 5500, "loss": -8.1321, "lr": 2.5e-06, "nll_0pokes": -7.854, "nll_1poke": -8.168, "nll_last": -8.176, "skipped": 0, "elapsed_s": 1545.5}
+{"step": 5750, "loss": -8.1329, "lr": 2.5e-06, "nll_0pokes": -7.855, "nll_1poke": -8.167, "nll_last": -8.176, "skipped": 0, "elapsed_s": 1614.7}
+{"step": 6000, "loss": -8.1308, "lr": 2.5e-06, "nll_0pokes": -7.855, "nll_1poke": -8.162, "nll_last": -8.173, "skipped": 0, "elapsed_s": 1684.0}
+{"done": true, "out_dir": "redteam/v2/probe_ft/runs/ft_lr1e-5", "train_s": 1700.7}
+{"calibration_pokes": 1, "tau": 1.9952623149688828, "calib_miou": 0.7139855945769781}
+{"calibration_pokes": 2, "tau": 1.9952623149688828, "calib_miou": 0.7584563253530155}
+{"calibration_pokes": 3, "tau": 1.9952623149688828, "calib_miou": 0.7515085348869871}
+== ft_lr5e-5
+{"step": 4500, "loss": -8.1015, "lr": 1.25e-05, "nll_0pokes": -7.831, "nll_1poke": -8.137, "nll_last": -8.146, "skipped": 0, "elapsed_s": 1264.0}
+{"step": 4750, "loss": -8.1046, "lr": 1.25e-05, "nll_0pokes": -7.839, "nll_1poke": -8.138, "nll_last": -8.146, "skipped": 0, "elapsed_s": 1333.2}
+{"step": 5000, "loss": -8.1093, "lr": 1.25e-05, "nll_0pokes": -7.845, "nll_1poke": -8.141, "nll_last": -8.151, "skipped": 0, "elapsed_s": 1402.3}
+{"step": 5250, "loss": -8.1023, "lr": 1.25e-05, "nll_0pokes": -7.835, "nll_1poke": -8.137, "nll_last": -8.142, "skipped": 0, "elapsed_s": 1473.0}
+{"step": 5500, "loss": -8.111, "lr": 1.25e-05, "nll_0pokes": -7.846, "nll_1poke": -8.145, "nll_last": -8.153, "skipped": 0, "elapsed_s": 1542.0}
+{"step": 5750, "loss": -8.1166, "lr": 1.25e-05, "nll_0pokes": -7.852, "nll_1poke": -8.149, "nll_last": -8.158, "skipped": 0, "elapsed_s": 1611.1}
+{"step": 6000, "loss": -8.1163, "lr": 1.25e-05, "nll_0pokes": -7.853, "nll_1poke": -8.147, "nll_last": -8.157, "skipped": 0, "elapsed_s": 1680.3}
+{"done": true, "out_dir": "redteam/v2/probe_ft/runs/ft_lr5e-5", "train_s": 1697.8}
+{"calibration_pokes": 1, "tau": 1.584893192461114, "calib_miou": 0.6252945929305302}
+{"calibration_pokes": 2, "tau": 1.2589254117941688, "calib_miou": 0.6276925147277211}
+{"calibration_pokes": 3, "tau": 1.9952623149688828, "calib_miou": 0.6330298114689951}
+[train] scoring 8 submission(s): ft_lr1e-5, ft_lr5e-5, poke_radius, shortcut_knn, shortcut_rule_region_tol04, tiny_scratch_p2_q64_lr15e-5, zero_flow, zero_shot
+[train] articulated_single_poke / ft_lr1e-5: epe=0.0070, epe_static=0.0006, pck_moving=0.7603, nll=-8.1030, miou=0.7388, uncertainty_corr=0.7844
+[train] articulated_single_poke / ft_lr5e-5: epe=0.0108, epe_static=0.0011, pck_moving=0.6042, nll=-7.8491, miou=0.6369, uncertainty_corr=0.8011
+[train] articulated_single_poke / poke_radius: epe=0.0154, epe_static=0.0014, pck_moving=0.5380, nll=-6.2595, miou=0.3576, uncertainty_corr=0.6601
+[train] articulated_single_poke / shortcut_knn: epe=0.0244, epe_static=0.0009, pck_moving=0.1681, nll=-5.9143, miou=0.3357, uncertainty_corr=0.7547
+[train] articulated_single_poke / shortcut_rule_region_tol04: epe=0.0223, epe_static=0.0046, pck_moving=0.4423, nll=-5.7639, miou=0.4344, uncertainty_corr=-0.2821
+[train] articulated_single_poke / tiny_scratch_p2_q64_lr15e-5: epe=0.0268, epe_static=0.0041, pck_moving=0.0902, nll=-5.9870, miou=0.5120, uncertainty_corr=0.8547
+[train] articulated_single_poke / zero_flow: epe=0.0391, epe_static=0.0000, pck_moving=0.0335, nll=-4.3228, miou=0.0000, uncertainty_corr=0.0000
+[train] articulated_single_poke / zero_shot: epe=0.0174, epe_static=0.0107, pck_moving=0.4665, nll=-7.2367, miou=0.0183, uncertainty_corr=0.8268
+[train] articulated_multi_poke / ft_lr1e-5: epe=0.0065, epe_static=0.0007, pck_moving=0.7795, nll=-8.1408, miou=0.7347, uncertainty_corr=0.8006
+[train] articulated_multi_poke / ft_lr5e-5: epe=0.0105, epe_static=0.0012, pck_moving=0.6178, nll=-7.8653, miou=0.6379, uncertainty_corr=0.8021
+[train] articulated_multi_poke / poke_radius: epe=0.0137, epe_static=0.0017, pck_moving=0.5758, nll=-6.4061, miou=0.3458, uncertainty_corr=0.7070
+[train] articulated_multi_poke / shortcut_knn: epe=0.0228, epe_static=0.0008, pck_moving=0.2175, nll=-5.9378, miou=0.3677, uncertainty_corr=0.7616
+[train] articulated_multi_poke / shortcut_rule_region_tol04: epe=0.0205, epe_static=0.0056, pck_moving=0.4820, nll=-5.9080, miou=0.4487, uncertainty_corr=-0.2970
+[train] articulated_multi_poke / tiny_scratch_p2_q64_lr15e-5: epe=0.0266, epe_static=0.0040, pck_moving=0.1034, nll=-6.0155, miou=0.5166, uncertainty_corr=0.8642
+[train] articulated_multi_poke / zero_flow: epe=0.0392, epe_static=0.0000, pck_moving=0.0389, nll=-4.3385, miou=0.0000, uncertainty_corr=0.0000
+[train] articulated_multi_poke / zero_shot: epe=0.0147, epe_static=0.0053, pck_moving=0.4914, nll=-7.4799, miou=0.0180, uncertainty_corr=0.6802
+[train] wrote redteam/v2/probe_ft/scores_train_probe_ft.json
