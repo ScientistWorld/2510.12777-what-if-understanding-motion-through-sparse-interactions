@@ -1,0 +1,20 @@
+{
+  "ms_per_scene": 2.07,
+  "ms_per_instance": 1.87,
+  "driven_kind": {
+    "prismatic": 157,
+    "revolute": 143
+  },
+  "driven_has_child": 0.5133333333333333,
+  "driven_child_loose": 0.27666666666666667,
+  "mean_parts": 2.39,
+  "moving_frac_mean": 0.017734375,
+  "moving_frac_p10_p90": [
+    0.011206054687500001,
+    0.02392578125
+  ],
+  "fg_frac_mean": 0.19416829427083335,
+  "moving_flow_median": 0.06528713926672935,
+  "moving_flow_p95": 0.08918377012014389,
+  "deterministic": true
+}

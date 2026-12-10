@@ -1,0 +1,7 @@
+=== 00:27:28 train better_enc448_s0 --enc-image-size 448
+=== 01:09:37 end better_enc448_s0
+{"step": 6000, "loss": -8.1614, "lr": 2.5e-06, "nll_0pokes": -7.885, "nll_1poke": -8.196, "nll_last": -8.203, "skipped": 0, "elapsed_s": 2479.3}
+=== 01:09:37 train better_enc448_s1 --enc-image-size 448 --seed 1
+=== 01:51:39 end better_enc448_s1
+{"step": 6000, "loss": -8.1562, "lr": 2.5e-06, "nll_0pokes": -7.876, "nll_1poke": -8.194, "nll_last": -8.199, "skipped": 0, "elapsed_s": 2480.1}
+skip weaker_tiny_scratch

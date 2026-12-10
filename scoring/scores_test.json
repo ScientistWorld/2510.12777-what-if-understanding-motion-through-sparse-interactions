@@ -15,6 +15,17 @@
   "experiments": {
     "articulated_multi_poke": {
       "diagnostics": {
+        "fpt_reference": {
+          "epe_all_points": 0.0008509032147771767,
+          "epe_moving": 0.01275516148999871,
+          "mean_pred_std": 0.006191405185870715,
+          "n_moving_points": 18279,
+          "n_points": 1048576,
+          "nll_moving": -7.653432404484093,
+          "nll_static": -8.530197159755584,
+          "pck_all_points": 0.9902582168579102,
+          "valid": 1
+        },
         "poke_radius": {
           "epe_all_points": 0.002041969625631734,
           "epe_moving": 0.026220241468015215,
@@ -39,6 +50,14 @@
         }
       },
       "results": {
+        "fpt_reference": {
+          "epe": 0.006697432735475162,
+          "epe_static": 0.0006397039809516154,
+          "miou": 0.7267165458868214,
+          "nll": -8.091814782119839,
+          "pck_moving": 0.7720334810438207,
+          "uncertainty_corr": 0.789736359030398
+        },
         "poke_radius": {
           "epe": 0.013916626308794573,
           "epe_static": 0.0016130111495739295,
@@ -59,6 +78,17 @@
     },
     "articulated_single_poke": {
       "diagnostics": {
+        "fpt_reference": {
+          "epe_all_points": 0.0008260623932414672,
+          "epe_moving": 0.013939336068706086,
+          "mean_pred_std": 0.00625509225550341,
+          "n_moving_points": 18442,
+          "n_points": 1048576,
+          "nll_moving": -7.571949248830887,
+          "nll_static": -8.52860196513472,
+          "pck_all_points": 0.9899559020996094,
+          "valid": 1
+        },
         "poke_radius": {
           "epe_all_points": 0.0018243961159187926,
           "epe_moving": 0.032043784274945544,
@@ -83,6 +113,14 @@
         }
       },
       "results": {
+        "fpt_reference": {
+          "epe": 0.007265318874086751,
+          "epe_static": 0.000591301679467416,
+          "miou": 0.7252544828710551,
+          "nll": -8.050275606982805,
+          "pck_moving": 0.7500813360806854,
+          "uncertainty_corr": 0.7777008465285606
+        },
         "poke_radius": {
           "epe": 0.01666358851486014,
           "epe_static": 0.0012833927547747362,

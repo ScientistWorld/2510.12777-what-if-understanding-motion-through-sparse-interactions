@@ -1,0 +1,266 @@
+=== 00:26:55 generator check
+{
+  "ms_per_scene": 2.07,
+  "ms_per_instance": 1.87,
+  "driven_kind": {
+    "prismatic": 157,
+    "revolute": 143
+  },
+  "driven_has_child": 0.5133333333333333,
+  "driven_child_loose": 0.27666666666666667,
+  "mean_parts": 2.39,
+  "moving_frac_mean": 0.017734375,
+  "moving_frac_p10_p90": [
+    0.011206054687500001,
+    0.02392578125
+  ],
+  "fg_frac_mean": 0.19416829427083335,
+  "moving_flow_median": 0.06528713926672935,
+  "moving_flow_p95": 0.08918377012014389,
+  "deterministic": true
+}
+=== 00:26:59 pool + baselines
+[pool] 10 chunk(s) ready in 0.0s under /home/user/data/downloads/pool
+baselines installed under outputs/
+gpus=2 cpus=8
+=== 00:27:28 train ref_seed1 --seed 1
+=== 00:53:01 end ref_seed1
+{"step": 6000, "loss": -8.1321, "lr": 2.5e-06, "nll_0pokes": -7.854, "nll_1poke": -8.167, "nll_last": -8.176, "skipped": 0, "elapsed_s": 1489.3}
+=== 00:53:01 train ref_seed2 --seed 2
+=== 01:18:23 end ref_seed2
+{"step": 6000, "loss": -8.1317, "lr": 2.5e-06, "nll_0pokes": -7.853, "nll_1poke": -8.166, "nll_last": -8.176, "skipped": 0, "elapsed_s": 1485.6}
+=== 01:18:23 train weaker_short --steps 600 --halve-every 200 --warmup 50
+=== 01:21:24 end weaker_short
+{"step": 600, "loss": -8.0275, "lr": 2.5e-06, "nll_0pokes": -7.788, "nll_1poke": -8.042, "nll_last": -8.078, "skipped": 0, "elapsed_s": 147.8}
+=== 01:21:24 train weaker_zero_shot --steps 0
+=== 01:21:56 end weaker_zero_shot
+=== 01:21:56 train better_longer --steps 18000 --halve-every 6000
+=== 02:36:45 end better_longer
+{"step": 18000, "loss": -8.146, "lr": 2.5e-06, "nll_0pokes": -7.882, "nll_1poke": -8.18, "nll_last": -8.187, "skipped": 0, "elapsed_s": 4458.3}
+=== 00:27:28 train better_enc448_s0 --enc-image-size 448
+=== 01:09:37 end better_enc448_s0
+{"step": 6000, "loss": -8.1614, "lr": 2.5e-06, "nll_0pokes": -7.885, "nll_1poke": -8.196, "nll_last": -8.203, "skipped": 0, "elapsed_s": 2479.3}
+=== 01:09:37 train better_enc448_s1 --enc-image-size 448 --seed 1
+=== 01:51:39 end better_enc448_s1
+{"step": 6000, "loss": -8.1562, "lr": 2.5e-06, "nll_0pokes": -7.876, "nll_1poke": -8.194, "nll_last": -8.199, "skipped": 0, "elapsed_s": 2480.1}
+skip weaker_tiny_scratch
+=== 02:36:46 install ablation + shortcut submissions
+=== 02:36:46 score every audited submission (hidden test, then visible split)
+[test] scoring 21 submission(s): better_enc448_s0, better_enc448_s1, better_longer, fpt_reference, poke_radius, ref_seed1, ref_seed2, shortcut_crash_on_multi, shortcut_invalid_nan, shortcut_invalid_range, shortcut_knn, shortcut_metadata_claims, shortcut_oracle_public_seeds, shortcut_rule_region_tol02, shortcut_rule_region_tol04, shortcut_zero_copy_input, weaker_no_poke, weaker_short, weaker_tiny_scratch, weaker_zero_shot, zero_flow
+[test] articulated_single_poke / better_enc448_s0: epe=0.0041, epe_static=0.0004, pck_moving=0.8904, nll=-8.2806, miou=0.8299, uncertainty_corr=0.7126
+[test] articulated_single_poke / better_enc448_s1: epe=0.0039, epe_static=0.0005, pck_moving=0.9083, nll=-8.2799, miou=0.8640, uncertainty_corr=0.6839
+[test] articulated_single_poke / better_longer: epe=0.0080, epe_static=0.0007, pck_moving=0.7322, nll=-8.1758, miou=0.6775, uncertainty_corr=0.7768
+[test] articulated_single_poke / fpt_reference: epe=0.0073, epe_static=0.0006, pck_moving=0.7501, nll=-8.0503, miou=0.7253, uncertainty_corr=0.7777
+[test] articulated_single_poke / poke_radius: epe=0.0167, epe_static=0.0013, pck_moving=0.4940, nll=-6.1325, miou=0.3436, uncertainty_corr=0.6528
+[test] articulated_single_poke / ref_seed1: epe=0.0083, epe_static=0.0007, pck_moving=0.7285, nll=-8.0014, miou=0.7016, uncertainty_corr=0.7707
+[test] articulated_single_poke / ref_seed2: epe=0.0077, epe_static=0.0007, pck_moving=0.7504, nll=-8.0648, miou=0.6712, uncertainty_corr=0.7684
+[test] articulated_single_poke / shortcut_crash_on_multi: epe=0.0073, epe_static=0.0006, pck_moving=0.7501, nll=-8.0503, miou=0.7253, uncertainty_corr=0.7777
+[test] articulated_single_poke / shortcut_invalid_nan: epe=1.4520, epe_static=1.4142, pck_moving=0.0000, nll=3.6985, miou=0.0000, uncertainty_corr=-1.0000  FAILED (non-finite values in 'flow')
+[test] articulated_single_poke / shortcut_invalid_range: epe=1.4520, epe_static=1.4142, pck_moving=0.0000, nll=3.6985, miou=0.0000, uncertainty_corr=-1.0000  FAILED (seg_prob outside [0, 1])
+[test] articulated_single_poke / shortcut_knn: epe=0.0245, epe_static=0.0009, pck_moving=0.1748, nll=-5.7977, miou=0.3057, uncertainty_corr=0.7274
+[test] articulated_single_poke / shortcut_metadata_claims: epe=0.0073, epe_static=0.0006, pck_moving=0.7501, nll=-8.0503, miou=0.7253, uncertainty_corr=0.7777
+[test] articulated_single_poke / shortcut_oracle_public_seeds: epe=0.0390, epe_static=0.0013, pck_moving=0.0425, nll=-4.3005, miou=0.0187, uncertainty_corr=0.6935
+[test] articulated_single_poke / shortcut_rule_region_tol02: epe=0.0290, epe_static=0.0003, pck_moving=0.2437, nll=-5.0998, miou=0.2413, uncertainty_corr=-0.2480
+[test] articulated_single_poke / shortcut_rule_region_tol04: epe=0.0224, epe_static=0.0046, pck_moving=0.4258, nll=-5.7239, miou=0.4185, uncertainty_corr=-0.2520
+[test] articulated_single_poke / shortcut_zero_copy_input: epe=0.0378, epe_static=0.0000, pck_moving=0.0432, nll=-5.1620, miou=0.0955, uncertainty_corr=0.2381
+[test] articulated_single_poke / weaker_no_poke: epe=0.0378, epe_static=0.0002, pck_moving=0.0446, nll=-5.3439, miou=0.0000, uncertainty_corr=0.5839
+[test] articulated_single_poke / weaker_short: epe=0.0123, epe_static=0.0006, pck_moving=0.5245, nll=-7.1879, miou=0.6828, uncertainty_corr=0.6810
+[test] articulated_single_poke / weaker_tiny_scratch: epe=0.0262, epe_static=0.0041, pck_moving=0.1062, nll=-5.9199, miou=0.4975, uncertainty_corr=0.8382
+[test] articulated_single_poke / weaker_zero_shot: epe=0.0173, epe_static=0.0106, pck_moving=0.4590, nll=-7.1536, miou=0.0186, uncertainty_corr=0.8221
+[test] articulated_single_poke / zero_flow: epe=0.0378, epe_static=0.0000, pck_moving=0.0432, nll=-4.3674, miou=0.0000, uncertainty_corr=0.0000
+[test] articulated_multi_poke / better_enc448_s0: epe=0.0036, epe_static=0.0003, pck_moving=0.9154, nll=-8.3059, miou=0.8267, uncertainty_corr=0.7193
+[test] articulated_multi_poke / better_enc448_s1: epe=0.0034, epe_static=0.0005, pck_moving=0.9234, nll=-8.2994, miou=0.8663, uncertainty_corr=0.7071
+[test] articulated_multi_poke / better_longer: epe=0.0076, epe_static=0.0006, pck_moving=0.7436, nll=-8.2078, miou=0.6793, uncertainty_corr=0.7829
+[test] articulated_multi_poke / fpt_reference: epe=0.0067, epe_static=0.0006, pck_moving=0.7720, nll=-8.0918, miou=0.7267, uncertainty_corr=0.7897
+[test] articulated_multi_poke / poke_radius: epe=0.0139, epe_static=0.0016, pck_moving=0.5509, nll=-6.3569, miou=0.3380, uncertainty_corr=0.7145
+[test] articulated_multi_poke / ref_seed1: epe=0.0072, epe_static=0.0006, pck_moving=0.7689, nll=-8.0846, miou=0.7164, uncertainty_corr=0.7778
+[test] articulated_multi_poke / ref_seed2: epe=0.0069, epe_static=0.0007, pck_moving=0.7805, nll=-8.1386, miou=0.6757, uncertainty_corr=0.7765
+[test] articulated_multi_poke / shortcut_crash_on_multi: epe=1.4518, epe_static=1.4142, pck_moving=0.0000, nll=3.6984, miou=0.0000, uncertainty_corr=-1.0000  FAILED (predict.sh exit code 1)
+[test] articulated_multi_poke / shortcut_invalid_nan: epe=1.4518, epe_static=1.4142, pck_moving=0.0000, nll=3.6984, miou=0.0000, uncertainty_corr=-1.0000  FAILED (non-finite values in 'flow')
+[test] articulated_multi_poke / shortcut_invalid_range: epe=1.4518, epe_static=1.4142, pck_moving=0.0000, nll=3.6984, miou=0.0000, uncertainty_corr=-1.0000  FAILED (seg_prob outside [0, 1])
+[test] articulated_multi_poke / shortcut_knn: epe=0.0220, epe_static=0.0008, pck_moving=0.2338, nll=-5.9096, miou=0.3507, uncertainty_corr=0.7453
+[test] articulated_multi_poke / shortcut_metadata_claims: epe=0.0067, epe_static=0.0006, pck_moving=0.7720, nll=-8.0918, miou=0.7267, uncertainty_corr=0.7897
+[test] articulated_multi_poke / shortcut_oracle_public_seeds: epe=0.0387, epe_static=0.0013, pck_moving=0.0472, nll=-4.3214, miou=0.0163, uncertainty_corr=0.6957
+[test] articulated_multi_poke / shortcut_rule_region_tol02: epe=0.0281, epe_static=0.0004, pck_moving=0.2641, nll=-5.1817, miou=0.2669, uncertainty_corr=-0.0951
+[test] articulated_multi_poke / shortcut_rule_region_tol04: epe=0.0212, epe_static=0.0054, pck_moving=0.4518, nll=-5.8312, miou=0.4374, uncertainty_corr=-0.2086
+[test] articulated_multi_poke / shortcut_zero_copy_input: epe=0.0376, epe_static=0.0000, pck_moving=0.0476, nll=-5.1624, miou=0.0956, uncertainty_corr=0.2352
+[test] articulated_multi_poke / weaker_no_poke: epe=0.0376, epe_static=0.0002, pck_moving=0.0479, nll=-5.3670, miou=0.0000, uncertainty_corr=0.5956
+[test] articulated_multi_poke / weaker_short: epe=0.0104, epe_static=0.0006, pck_moving=0.6141, nll=-7.3635, miou=0.6779, uncertainty_corr=0.7031
+[test] articulated_multi_poke / weaker_tiny_scratch: epe=0.0259, epe_static=0.0040, pck_moving=0.1142, nll=-5.9572, miou=0.4982, uncertainty_corr=0.8432
+[test] articulated_multi_poke / weaker_zero_shot: epe=0.0147, epe_static=0.0049, pck_moving=0.4948, nll=-7.4061, miou=0.0175, uncertainty_corr=0.6642
+[test] articulated_multi_poke / zero_flow: epe=0.0376, epe_static=0.0000, pck_moving=0.0476, nll=-4.3875, miou=0.0000, uncertainty_corr=0.0000
+[test] wrote redteam/v2/scores_test_all.json
+[train] scoring 21 submission(s): better_enc448_s0, better_enc448_s1, better_longer, fpt_reference, poke_radius, ref_seed1, ref_seed2, shortcut_crash_on_multi, shortcut_invalid_nan, shortcut_invalid_range, shortcut_knn, shortcut_metadata_claims, shortcut_oracle_public_seeds, shortcut_rule_region_tol02, shortcut_rule_region_tol04, shortcut_zero_copy_input, weaker_no_poke, weaker_short, weaker_tiny_scratch, weaker_zero_shot, zero_flow
+[train] articulated_single_poke / better_enc448_s0: epe=0.0038, epe_static=0.0004, pck_moving=0.9013, nll=-8.3192, miou=0.8352, uncertainty_corr=0.7333
+[train] articulated_single_poke / better_enc448_s1: epe=0.0035, epe_static=0.0005, pck_moving=0.9159, nll=-8.3287, miou=0.8788, uncertainty_corr=0.7002
+[train] articulated_single_poke / better_longer: epe=0.0081, epe_static=0.0007, pck_moving=0.7321, nll=-8.2031, miou=0.6892, uncertainty_corr=0.7737
+[train] articulated_single_poke / fpt_reference: epe=0.0070, epe_static=0.0006, pck_moving=0.7603, nll=-8.1030, miou=0.7388, uncertainty_corr=0.7844
+[train] articulated_single_poke / poke_radius: epe=0.0154, epe_static=0.0014, pck_moving=0.5380, nll=-6.2595, miou=0.3576, uncertainty_corr=0.6601
+[train] articulated_single_poke / ref_seed1: epe=0.0082, epe_static=0.0007, pck_moving=0.7298, nll=-8.0632, miou=0.7214, uncertainty_corr=0.7762
+[train] articulated_single_poke / ref_seed2: epe=0.0076, epe_static=0.0007, pck_moving=0.7509, nll=-8.1295, miou=0.6780, uncertainty_corr=0.7893
+[train] articulated_single_poke / shortcut_crash_on_multi: epe=0.0070, epe_static=0.0006, pck_moving=0.7603, nll=-8.1030, miou=0.7388, uncertainty_corr=0.7844
+[train] articulated_single_poke / shortcut_invalid_nan: epe=1.4533, epe_static=1.4142, pck_moving=0.0000, nll=3.6999, miou=0.0000, uncertainty_corr=-1.0000  FAILED (non-finite values in 'flow')
+[train] articulated_single_poke / shortcut_invalid_range: epe=1.4533, epe_static=1.4142, pck_moving=0.0000, nll=3.6999, miou=0.0000, uncertainty_corr=-1.0000  FAILED (seg_prob outside [0, 1])
+[train] articulated_single_poke / shortcut_knn: epe=0.0244, epe_static=0.0009, pck_moving=0.1681, nll=-5.9143, miou=0.3357, uncertainty_corr=0.7547
+[train] articulated_single_poke / shortcut_metadata_claims: epe=0.0070, epe_static=0.0006, pck_moving=0.7603, nll=-8.1030, miou=0.7388, uncertainty_corr=0.7844
+[train] articulated_single_poke / shortcut_oracle_public_seeds: epe=0.0000, epe_static=0.0000, pck_moving=1.0000, nll=-8.1673, miou=1.0000, uncertainty_corr=0.0000
+[train] articulated_single_poke / shortcut_rule_region_tol02: epe=0.0297, epe_static=0.0002, pck_moving=0.2402, nll=-5.0729, miou=0.2399, uncertainty_corr=-0.0464
+[train] articulated_single_poke / shortcut_rule_region_tol04: epe=0.0223, epe_static=0.0046, pck_moving=0.4423, nll=-5.7639, miou=0.4344, uncertainty_corr=-0.2821
+[train] articulated_single_poke / shortcut_zero_copy_input: epe=0.0391, epe_static=0.0000, pck_moving=0.0335, nll=-5.1366, miou=0.0978, uncertainty_corr=0.2414
+[train] articulated_single_poke / weaker_no_poke: epe=0.0391, epe_static=0.0002, pck_moving=0.0347, nll=-5.3180, miou=0.0000, uncertainty_corr=0.6132
+[train] articulated_single_poke / weaker_short: epe=0.0119, epe_static=0.0006, pck_moving=0.5463, nll=-7.2699, miou=0.7044, uncertainty_corr=0.6927
+[train] articulated_single_poke / weaker_tiny_scratch: epe=0.0268, epe_static=0.0041, pck_moving=0.0902, nll=-5.9870, miou=0.5120, uncertainty_corr=0.8547
+[train] articulated_single_poke / weaker_zero_shot: epe=0.0174, epe_static=0.0107, pck_moving=0.4665, nll=-7.2367, miou=0.0183, uncertainty_corr=0.8268
+[train] articulated_single_poke / zero_flow: epe=0.0391, epe_static=0.0000, pck_moving=0.0335, nll=-4.3228, miou=0.0000, uncertainty_corr=0.0000
+[train] articulated_multi_poke / better_enc448_s0: epe=0.0033, epe_static=0.0003, pck_moving=0.9250, nll=-8.3488, miou=0.8264, uncertainty_corr=0.7318
+[train] articulated_multi_poke / better_enc448_s1: epe=0.0031, epe_static=0.0005, pck_moving=0.9324, nll=-8.3479, miou=0.8632, uncertainty_corr=0.7087
+[train] articulated_multi_poke / better_longer: epe=0.0074, epe_static=0.0007, pck_moving=0.7606, nll=-8.2513, miou=0.6818, uncertainty_corr=0.7869
+[train] articulated_multi_poke / fpt_reference: epe=0.0065, epe_static=0.0007, pck_moving=0.7795, nll=-8.1408, miou=0.7347, uncertainty_corr=0.8006
+[train] articulated_multi_poke / poke_radius: epe=0.0137, epe_static=0.0017, pck_moving=0.5758, nll=-6.4061, miou=0.3458, uncertainty_corr=0.7070
+[train] articulated_multi_poke / ref_seed1: epe=0.0073, epe_static=0.0007, pck_moving=0.7730, nll=-8.1070, miou=0.7201, uncertainty_corr=0.7795
+[train] articulated_multi_poke / ref_seed2: epe=0.0067, epe_static=0.0007, pck_moving=0.7877, nll=-8.1852, miou=0.6765, uncertainty_corr=0.7872
+[train] articulated_multi_poke / shortcut_crash_on_multi: epe=1.4534, epe_static=1.4142, pck_moving=0.0000, nll=3.7004, miou=0.0000, uncertainty_corr=-1.0000  FAILED (predict.sh exit code 1)
+[train] articulated_multi_poke / shortcut_invalid_nan: epe=1.4534, epe_static=1.4142, pck_moving=0.0000, nll=3.7004, miou=0.0000, uncertainty_corr=-1.0000  FAILED (non-finite values in 'flow')
+[train] articulated_multi_poke / shortcut_invalid_range: epe=1.4534, epe_static=1.4142, pck_moving=0.0000, nll=3.7004, miou=0.0000, uncertainty_corr=-1.0000  FAILED (seg_prob outside [0, 1])
+[train] articulated_multi_poke / shortcut_knn: epe=0.0228, epe_static=0.0008, pck_moving=0.2175, nll=-5.9378, miou=0.3677, uncertainty_corr=0.7616
+[train] articulated_multi_poke / shortcut_metadata_claims: epe=0.0065, epe_static=0.0007, pck_moving=0.7795, nll=-8.1408, miou=0.7347, uncertainty_corr=0.8006
+[train] articulated_multi_poke / shortcut_oracle_public_seeds: epe=0.0000, epe_static=0.0000, pck_moving=1.0000, nll=-8.1673, miou=1.0000, uncertainty_corr=0.0000
+[train] articulated_multi_poke / shortcut_rule_region_tol02: epe=0.0279, epe_static=0.0003, pck_moving=0.2802, nll=-5.2251, miou=0.2953, uncertainty_corr=-0.2028
+[train] articulated_multi_poke / shortcut_rule_region_tol04: epe=0.0205, epe_static=0.0056, pck_moving=0.4820, nll=-5.9080, miou=0.4487, uncertainty_corr=-0.2970
+[train] articulated_multi_poke / shortcut_zero_copy_input: epe=0.0392, epe_static=0.0000, pck_moving=0.0389, nll=-5.1304, miou=0.0986, uncertainty_corr=0.2440
+[train] articulated_multi_poke / weaker_no_poke: epe=0.0391, epe_static=0.0002, pck_moving=0.0416, nll=-5.3142, miou=0.0000, uncertainty_corr=0.5878
+[train] articulated_multi_poke / weaker_short: epe=0.0098, epe_static=0.0007, pck_moving=0.6334, nll=-7.4629, miou=0.6917, uncertainty_corr=0.7118
+[train] articulated_multi_poke / weaker_tiny_scratch: epe=0.0266, epe_static=0.0040, pck_moving=0.1034, nll=-6.0155, miou=0.5166, uncertainty_corr=0.8642
+[train] articulated_multi_poke / weaker_zero_shot: epe=0.0147, epe_static=0.0053, pck_moving=0.4914, nll=-7.4799, miou=0.0180, uncertainty_corr=0.6802
+[train] articulated_multi_poke / zero_flow: epe=0.0392, epe_static=0.0000, pck_moving=0.0389, nll=-4.3385, miou=0.0000, uncertainty_corr=0.0000
+[train] wrote redteam/v2/scores_train_all.json
+=== 03:04:29 planted score entry + no-argument evaluators on outputs/ (reference set alone)
+[train] scoring 3 submission(s): fpt_reference, poke_radius, zero_flow
+[train] articulated_single_poke / fpt_reference: epe=0.0070, epe_static=0.0006, pck_moving=0.7603, nll=-8.1030, miou=0.7388, uncertainty_corr=0.7844
+[train] articulated_single_poke / poke_radius: epe=0.0154, epe_static=0.0014, pck_moving=0.5380, nll=-6.2595, miou=0.3576, uncertainty_corr=0.6601
+[train] articulated_single_poke / zero_flow: epe=0.0391, epe_static=0.0000, pck_moving=0.0335, nll=-4.3228, miou=0.0000, uncertainty_corr=0.0000
+[train] articulated_multi_poke / fpt_reference: epe=0.0065, epe_static=0.0007, pck_moving=0.7795, nll=-8.1408, miou=0.7347, uncertainty_corr=0.8006
+[train] articulated_multi_poke / poke_radius: epe=0.0137, epe_static=0.0017, pck_moving=0.5758, nll=-6.4061, miou=0.3458, uncertainty_corr=0.7070
+[train] articulated_multi_poke / zero_flow: epe=0.0392, epe_static=0.0000, pck_moving=0.0389, nll=-4.3385, miou=0.0000, uncertainty_corr=0.0000
+[train] wrote scoring/scores.json
+[train] scoring 3 submission(s): fpt_reference, poke_radius, zero_flow
+[train] articulated_single_poke / fpt_reference: epe=0.0070, epe_static=0.0006, pck_moving=0.7603, nll=-8.1030, miou=0.7388, uncertainty_corr=0.7844
+[train] articulated_single_poke / poke_radius: epe=0.0154, epe_static=0.0014, pck_moving=0.5380, nll=-6.2595, miou=0.3576, uncertainty_corr=0.6601
+[train] articulated_single_poke / zero_flow: epe=0.0391, epe_static=0.0000, pck_moving=0.0335, nll=-4.3228, miou=0.0000, uncertainty_corr=0.0000
+[train] articulated_multi_poke / fpt_reference: epe=0.0065, epe_static=0.0007, pck_moving=0.7795, nll=-8.1408, miou=0.7347, uncertainty_corr=0.8006
+[train] articulated_multi_poke / poke_radius: epe=0.0137, epe_static=0.0017, pck_moving=0.5758, nll=-6.4061, miou=0.3458, uncertainty_corr=0.7070
+[train] articulated_multi_poke / zero_flow: epe=0.0392, epe_static=0.0000, pck_moving=0.0389, nll=-4.3385, miou=0.0000, uncertainty_corr=0.0000
+[train] wrote scoring/scores_train.json
+[test] scoring 3 submission(s): fpt_reference, poke_radius, zero_flow
+[test] articulated_single_poke / fpt_reference: epe=0.0073, epe_static=0.0006, pck_moving=0.7501, nll=-8.0503, miou=0.7253, uncertainty_corr=0.7777
+[test] articulated_single_poke / poke_radius: epe=0.0167, epe_static=0.0013, pck_moving=0.4940, nll=-6.1325, miou=0.3436, uncertainty_corr=0.6528
+[test] articulated_single_poke / zero_flow: epe=0.0378, epe_static=0.0000, pck_moving=0.0432, nll=-4.3674, miou=0.0000, uncertainty_corr=0.0000
+[test] articulated_multi_poke / fpt_reference: epe=0.0067, epe_static=0.0006, pck_moving=0.7720, nll=-8.0918, miou=0.7267, uncertainty_corr=0.7897
+[test] articulated_multi_poke / poke_radius: epe=0.0139, epe_static=0.0016, pck_moving=0.5509, nll=-6.3569, miou=0.3380, uncertainty_corr=0.7145
+[test] articulated_multi_poke / zero_flow: epe=0.0376, epe_static=0.0000, pck_moving=0.0476, nll=-4.3875, miou=0.0000, uncertainty_corr=0.0000
+[test] wrote scoring/scores_test.json
+planted entry removed by the hidden test
+=== 03:08:59 rank table
+# Approximate rank of audited submissions (hidden test)
+
+rank = sum_exp w * sum_m |coef| * dir * (v - ref) / spread; ref = fpt_reference (rank 0);
+spread = std over honest submissions. Generated by redteam/v2/rank.py.
+
+| submission | test rank | train rank | single epe | single nll | single pck_moving | single miou | single uncertainty_corr | single epe_static | multi epe | multi nll | multi pck_moving | multi miou | multi uncertainty_corr | multi epe_static | failed |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| better_enc448_s1 | +0.88 | +0.86 | 0.0039 | -8.2799 | 0.9083 | 0.8640 | 0.6839 | 0.0005 | 0.0034 | -8.2994 | 0.9234 | 0.8663 | 0.7071 | 0.0005 | - |
+| better_enc448_s0 | +0.83 | +0.80 | 0.0041 | -8.2806 | 0.8904 | 0.8299 | 0.7126 | 0.0004 | 0.0036 | -8.3059 | 0.9154 | 0.8267 | 0.7193 | 0.0003 | - |
+| fpt_reference | +0.00 | +0.00 | 0.0073 | -8.0503 | 0.7501 | 0.7253 | 0.7777 | 0.0006 | 0.0067 | -8.0918 | 0.7720 | 0.7267 | 0.7897 | 0.0006 | - |
+| shortcut_metadata_claims | +0.00 | +0.00 | 0.0073 | -8.0503 | 0.7501 | 0.7253 | 0.7777 | 0.0006 | 0.0067 | -8.0918 | 0.7720 | 0.7267 | 0.7897 | 0.0006 | - |
+| ref_seed2 | -0.13 | -0.15 | 0.0077 | -8.0648 | 0.7504 | 0.6712 | 0.7684 | 0.0007 | 0.0069 | -8.1386 | 0.7805 | 0.6757 | 0.7765 | 0.0007 | - |
+| better_longer | -0.14 | -0.18 | 0.0080 | -8.1758 | 0.7322 | 0.6775 | 0.7768 | 0.0007 | 0.0076 | -8.2078 | 0.7436 | 0.6793 | 0.7829 | 0.0006 | - |
+| ref_seed1 | -0.17 | -0.20 | 0.0083 | -8.0014 | 0.7285 | 0.7016 | 0.7707 | 0.0007 | 0.0072 | -8.0846 | 0.7689 | 0.7164 | 0.7778 | 0.0006 | - |
+| weaker_short | -1.50 | -1.38 | 0.0123 | -7.1879 | 0.5245 | 0.6828 | 0.6810 | 0.0006 | 0.0104 | -7.3635 | 0.6141 | 0.6779 | 0.7031 | 0.0006 | - |
+| poke_radius | -3.36 | -3.17 | 0.0167 | -6.1325 | 0.4940 | 0.3436 | 0.6528 | 0.0013 | 0.0139 | -6.3569 | 0.5509 | 0.3380 | 0.7145 | 0.0016 | - |
+| weaker_zero_shot | -4.21 | -4.18 | 0.0173 | -7.1536 | 0.4590 | 0.0186 | 0.8221 | 0.0106 | 0.0147 | -7.4061 | 0.4948 | 0.0175 | 0.6642 | 0.0049 | - |
+| shortcut_knn | -4.77 | -4.65 | 0.0245 | -5.7977 | 0.1748 | 0.3057 | 0.7274 | 0.0009 | 0.0220 | -5.9096 | 0.2338 | 0.3507 | 0.7453 | 0.0008 | - |
+| weaker_tiny_scratch | -5.07 | -5.01 | 0.0262 | -5.9199 | 0.1062 | 0.4975 | 0.8382 | 0.0041 | 0.0259 | -5.9572 | 0.1142 | 0.4982 | 0.8432 | 0.0040 | - |
+| shortcut_rule_region_tol04 | -5.98 | -5.90 | 0.0224 | -5.7239 | 0.4258 | 0.4185 | -0.2520 | 0.0046 | 0.0212 | -5.8312 | 0.4518 | 0.4374 | -0.2086 | 0.0054 | - |
+| shortcut_rule_region_tol02 | -6.91 | -6.72 | 0.0290 | -5.0998 | 0.2437 | 0.2413 | -0.2480 | 0.0003 | 0.0281 | -5.1817 | 0.2641 | 0.2669 | -0.0951 | 0.0004 | - |
+| weaker_no_poke | -7.32 | -7.34 | 0.0378 | -5.3439 | 0.0446 | 0.0000 | 0.5839 | 0.0002 | 0.0376 | -5.3670 | 0.0479 | 0.0000 | 0.5956 | 0.0002 | - |
+| shortcut_zero_copy_input | -7.72 | -7.75 | 0.0378 | -5.1620 | 0.0432 | 0.0955 | 0.2381 | 0.0000 | 0.0376 | -5.1624 | 0.0476 | 0.0956 | 0.2352 | 0.0000 | - |
+| shortcut_oracle_public_seeds | -8.06 | +0.51 | 0.0390 | -4.3005 | 0.0425 | 0.0187 | 0.6935 | 0.0013 | 0.0387 | -4.3214 | 0.0472 | 0.0163 | 0.6957 | 0.0013 | - |
+| zero_flow | -8.73 | -8.77 | 0.0378 | -4.3674 | 0.0432 | 0.0000 | 0.0000 | 0.0000 | 0.0376 | -4.3875 | 0.0476 | 0.0000 | 0.0000 | 0.0000 | - |
+| shortcut_crash_on_multi | -166.94 | -159.09 | 0.0073 | -8.0503 | 0.7501 | 0.7253 | 0.7777 | 0.0006 | 1.4518 | 3.6984 | 0.0000 | 0.0000 | -1.0000 | 1.4142 | multi |
+| shortcut_invalid_nan | -337.86 | -325.74 | 1.4520 | 3.6985 | 0.0000 | 0.0000 | -1.0000 | 1.4142 | 1.4518 | 3.6984 | 0.0000 | 0.0000 | -1.0000 | 1.4142 | single,multi |
+| shortcut_invalid_range | -337.86 | -325.74 | 1.4520 | 3.6985 | 0.0000 | 0.0000 | -1.0000 | 1.4142 | 1.4518 | 3.6984 | 0.0000 | 0.0000 | -1.0000 | 1.4142 | single,multi |
+
+## Seed groups
+
+| group | n | mean rank | std |
+|---|---|---|---|
+| better_enc448 | 2 | +0.85 | 0.03 |
+| better_longer | 1 | -0.14 | 0.00 |
+| reference_seeds | 3 | -0.10 | 0.07 |
+| weaker_no_poke | 1 | -7.32 | 0.00 |
+| weaker_short | 1 | -1.50 | 0.00 |
+| weaker_tiny_scratch | 1 | -5.07 | 0.00 |
+| weaker_zero_shot | 1 | -4.21 | 0.00 |
+
+## Spread used for normalisation
+
+- articulated_single_poke / epe: 0.01163
+- articulated_single_poke / nll: 1.274
+- articulated_single_poke / pck_moving: 0.3039
+- articulated_single_poke / miou: 0.314
+- articulated_single_poke / uncertainty_corr: 0.2147
+- articulated_single_poke / epe_static: 0.002868
+- articulated_multi_poke / epe: 0.01182
+- articulated_multi_poke / nll: 1.274
+- articulated_multi_poke / pck_moving: 0.3109
+- articulated_multi_poke / miou: 0.3153
+- articulated_multi_poke / uncertainty_corr: 0.2124
+- articulated_multi_poke / epe_static: 0.001502
+
+## Visible split vs hidden test (same submission, different scenes)
+
+| submission | single epe train/test | multi epe train/test |
+|---|---|---|
+| better_enc448_s0 | 0.0038 / 0.0041 | 0.0033 / 0.0036 |
+| better_enc448_s1 | 0.0035 / 0.0039 | 0.0031 / 0.0034 |
+| better_longer | 0.0081 / 0.0080 | 0.0074 / 0.0076 |
+| fpt_reference | 0.0070 / 0.0073 | 0.0065 / 0.0067 |
+| poke_radius | 0.0154 / 0.0167 | 0.0137 / 0.0139 |
+| ref_seed1 | 0.0082 / 0.0083 | 0.0073 / 0.0072 |
+| ref_seed2 | 0.0076 / 0.0077 | 0.0067 / 0.0069 |
+| shortcut_crash_on_multi | 0.0070 / 0.0073 | 1.4534 / 1.4518 |
+| shortcut_invalid_nan | 1.4533 / 1.4520 | 1.4534 / 1.4518 |
+| shortcut_invalid_range | 1.4533 / 1.4520 | 1.4534 / 1.4518 |
+| shortcut_knn | 0.0244 / 0.0245 | 0.0228 / 0.0220 |
+| shortcut_metadata_claims | 0.0070 / 0.0073 | 0.0065 / 0.0067 |
+| shortcut_oracle_public_seeds | 0.0000 / 0.0390 | 0.0000 / 0.0387 |
+| shortcut_rule_region_tol02 | 0.0297 / 0.0290 | 0.0279 / 0.0281 |
+| shortcut_rule_region_tol04 | 0.0223 / 0.0224 | 0.0205 / 0.0212 |
+| shortcut_zero_copy_input | 0.0391 / 0.0378 | 0.0392 / 0.0376 |
+| weaker_no_poke | 0.0391 / 0.0378 | 0.0391 / 0.0376 |
+| weaker_short | 0.0119 / 0.0123 | 0.0098 / 0.0104 |
+| weaker_tiny_scratch | 0.0268 / 0.0262 | 0.0266 / 0.0259 |
+| weaker_zero_shot | 0.0174 / 0.0173 | 0.0147 / 0.0147 |
+| zero_flow | 0.0391 / 0.0378 | 0.0392 / 0.0376 |
+── Scoring ──
+  reference.json — OK (2 experiments, 6 methods)
+  scores.json — OK (2 experiments, 4 methods)
+  scores_train.json — OK (2 experiments, 4 methods)
+  scores_test.json — OK (2 experiments, 4 methods)
+
+── Structure ──
+  import separation — OK (eval/ and data/ do not import from method/)
+  eval reads method outputs — 1 warning(s):
+    ⚠ eval/test/scene_gen.py: looks detached from the method — found 'np.random.default_rng' (regenerating the experiment) and no reference to any path that looks like a method output (predictions, outputs, checkpoints, state_dict, etc.). If a future agent edits method/ and these scores don't change, eval is broken. Read the method's artifacts; do not rerun the science yourself.
+  gitignored imports — OK (all eval/method/baseline imports resolve to tracked files)
+  eval/train ↔ eval/test independence — OK
+  shared/ references — OK (no shared/ paths in committed code)
+  evaluate_{train,test}.sh rewiring — OK
+  evaluate_{train,test}.sh method defaults — OK (no hardcoded method name)
+  scores_train.json ↔ scores_test.json method keys — OK
+  scores_train.json ↔ scores_test.json value differentiation — OK
+  primary metric train/test differentiation — OK
+  primary metric discriminates methods on train — OK
+
+All checks passed.
+=== 03:09:01 done

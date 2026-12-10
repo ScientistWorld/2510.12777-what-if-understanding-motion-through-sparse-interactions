@@ -1,0 +1,14 @@
+=== 00:27:28 train ref_seed1 --seed 1
+=== 00:53:01 end ref_seed1
+{"step": 6000, "loss": -8.1321, "lr": 2.5e-06, "nll_0pokes": -7.854, "nll_1poke": -8.167, "nll_last": -8.176, "skipped": 0, "elapsed_s": 1489.3}
+=== 00:53:01 train ref_seed2 --seed 2
+=== 01:18:23 end ref_seed2
+{"step": 6000, "loss": -8.1317, "lr": 2.5e-06, "nll_0pokes": -7.853, "nll_1poke": -8.166, "nll_last": -8.176, "skipped": 0, "elapsed_s": 1485.6}
+=== 01:18:23 train weaker_short --steps 600 --halve-every 200 --warmup 50
+=== 01:21:24 end weaker_short
+{"step": 600, "loss": -8.0275, "lr": 2.5e-06, "nll_0pokes": -7.788, "nll_1poke": -8.042, "nll_last": -8.078, "skipped": 0, "elapsed_s": 147.8}
+=== 01:21:24 train weaker_zero_shot --steps 0
+=== 01:21:56 end weaker_zero_shot
+=== 01:21:56 train better_longer --steps 18000 --halve-every 6000
+=== 02:36:45 end better_longer
+{"step": 18000, "loss": -8.146, "lr": 2.5e-06, "nll_0pokes": -7.882, "nll_1poke": -8.18, "nll_last": -8.187, "skipped": 0, "elapsed_s": 4458.3}
