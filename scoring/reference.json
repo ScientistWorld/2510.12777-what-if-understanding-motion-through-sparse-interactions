@@ -166,7 +166,7 @@
       "description": "One poke on the driven part of a procedural articulated scene; predict the flow distribution on a 32x32 query grid, the moving region, and the uncertainty.",
       "weight": 0.6,
       "primary_metric": "epe",
-      "_scale_note": "Procedural 64x64 scenes and normalised flow units; the paper's numbers are on TalkingHead-1KH / Drag-A-Move at up to 512^2 pixels and are kept under _paper_reported, not compared.",
+      "_scale_note": "Results are hidden-test scores of this gym's submissions (scripts/evaluate_test.sh, 1024 scenes per experiment); flow units are image widths (1/64 = one pixel).",
       "metrics": {
         "epe": {
           "higher_is_better": false,
@@ -202,30 +202,30 @@
       "results": {
         "fpt_reference": {
           "type": "proposed",
-          "epe": 0.05,
-          "nll": 0.0,
-          "pck_moving": 0.1,
-          "miou": 0.1,
-          "uncertainty_corr": 0.1,
-          "epe_static": 0.01
+          "epe": 0.00727,
+          "nll": -8.05028,
+          "pck_moving": 0.75008,
+          "miou": 0.72525,
+          "uncertainty_corr": 0.7777,
+          "epe_static": 0.00059
         },
         "zero_flow": {
           "type": "baseline",
-          "epe": 0.05,
-          "nll": 0.0,
-          "pck_moving": 0.1,
-          "miou": 0.1,
-          "uncertainty_corr": 0.1,
-          "epe_static": 0.01
+          "epe": 0.03782,
+          "nll": -4.36744,
+          "pck_moving": 0.04322,
+          "miou": 0.0,
+          "uncertainty_corr": 0.0,
+          "epe_static": 0.0
         },
         "poke_radius": {
           "type": "baseline",
-          "epe": 0.05,
-          "nll": 0.0,
-          "pck_moving": 0.1,
-          "miou": 0.1,
-          "uncertainty_corr": 0.1,
-          "epe_static": 0.01
+          "epe": 0.01666,
+          "nll": -6.13246,
+          "pck_moving": 0.49398,
+          "miou": 0.34364,
+          "uncertainty_corr": 0.65282,
+          "epe_static": 0.00128
         }
       }
     },
@@ -233,7 +233,7 @@
       "description": "Same scenes with five pokes: one on the driven part and four on random foreground pixels.",
       "weight": 0.4,
       "primary_metric": "epe",
-      "_scale_note": "Procedural 64x64 scenes and normalised flow units; the paper's numbers are on TalkingHead-1KH / Drag-A-Move at up to 512^2 pixels and are kept under _paper_reported, not compared.",
+      "_scale_note": "Results are hidden-test scores of this gym's submissions (scripts/evaluate_test.sh, 1024 scenes per experiment); flow units are image widths (1/64 = one pixel).",
       "metrics": {
         "epe": {
           "higher_is_better": false,
@@ -269,30 +269,30 @@
       "results": {
         "fpt_reference": {
           "type": "proposed",
-          "epe": 0.05,
-          "nll": 0.0,
-          "pck_moving": 0.1,
-          "miou": 0.1,
-          "uncertainty_corr": 0.1,
-          "epe_static": 0.01
+          "epe": 0.0067,
+          "nll": -8.09181,
+          "pck_moving": 0.77203,
+          "miou": 0.72672,
+          "uncertainty_corr": 0.78974,
+          "epe_static": 0.00064
         },
         "zero_flow": {
           "type": "baseline",
-          "epe": 0.05,
-          "nll": 0.0,
-          "pck_moving": 0.1,
-          "miou": 0.1,
-          "uncertainty_corr": 0.1,
-          "epe_static": 0.01
+          "epe": 0.0376,
+          "nll": -4.38752,
+          "pck_moving": 0.0476,
+          "miou": 0.0,
+          "uncertainty_corr": 0.0,
+          "epe_static": 0.0
         },
         "poke_radius": {
           "type": "baseline",
-          "epe": 0.05,
-          "nll": 0.0,
-          "pck_moving": 0.1,
-          "miou": 0.1,
-          "uncertainty_corr": 0.1,
-          "epe_static": 0.01
+          "epe": 0.01392,
+          "nll": -6.35691,
+          "pck_moving": 0.55085,
+          "miou": 0.338,
+          "uncertainty_corr": 0.71452,
+          "epe_static": 0.00161
         }
       }
     }

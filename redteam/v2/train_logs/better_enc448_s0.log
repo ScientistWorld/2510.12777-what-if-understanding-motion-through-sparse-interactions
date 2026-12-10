@@ -1,0 +1,23 @@
+{"params": 233475768, "config": {"out_dir": "redteam/v2/runs/better_enc448_s0", "seed": 0, "steps": 6000, "batch_size": 64, "lr": 1e-05, "warmup": 200, "weight_decay": 0.01, "pool_start": 0, "pool_n": 100000, "n_pokes": 8, "n_queries": 64, "width": 128, "depth": 4, "d_head": 32, "components": 4, "image_encoder": "vit", "image_embed_dim": 128, "patch_size": 4, "image_depth": 4, "image_heads": 4, "calib_scenes": 96, "log_every": 500, "target_noise": 0.00390625, "device": "cuda:1", "arch": "fpt_base", "init": "released", "released_path": "data/downloads/flow_poke_open_set_base.pt", "enc_image_size": 448, "lr_schedule": "halving", "halve_every": 2000, "resume_every": 1000, "predict_extra": ""}}
+{"pool_scenes": 100000, "pool_load_s": 1.7}
+{"step": 500, "loss": -7.0425, "lr": 1e-05, "nll_0pokes": -6.927, "nll_1poke": -7.131, "nll_last": -6.963, "skipped": 0, "elapsed_s": 212.3}
+{"step": 1000, "loss": -8.0516, "lr": 1e-05, "nll_0pokes": -7.778, "nll_1poke": -8.074, "nll_last": -8.104, "skipped": 0, "elapsed_s": 417.9}
+{"step": 1500, "loss": -8.1018, "lr": 1e-05, "nll_0pokes": -7.813, "nll_1poke": -8.133, "nll_last": -8.149, "skipped": 0, "elapsed_s": 624.7}
+{"step": 2000, "loss": -8.1078, "lr": 1e-05, "nll_0pokes": -7.816, "nll_1poke": -8.142, "nll_last": -8.153, "skipped": 0, "elapsed_s": 830.0}
+{"step": 2500, "loss": -8.1307, "lr": 5e-06, "nll_0pokes": -7.839, "nll_1poke": -8.167, "nll_last": -8.175, "skipped": 0, "elapsed_s": 1036.9}
+{"step": 3000, "loss": -8.1478, "lr": 5e-06, "nll_0pokes": -7.857, "nll_1poke": -8.186, "nll_last": -8.193, "skipped": 0, "elapsed_s": 1242.2}
+{"step": 3500, "loss": -8.1501, "lr": 5e-06, "nll_0pokes": -7.862, "nll_1poke": -8.188, "nll_last": -8.195, "skipped": 0, "elapsed_s": 1449.1}
+{"step": 4000, "loss": -8.1494, "lr": 5e-06, "nll_0pokes": -7.864, "nll_1poke": -8.187, "nll_last": -8.193, "skipped": 0, "elapsed_s": 1654.4}
+{"step": 4500, "loss": -8.1582, "lr": 2.5e-06, "nll_0pokes": -7.875, "nll_1poke": -8.196, "nll_last": -8.201, "skipped": 0, "elapsed_s": 1861.4}
+{"step": 5000, "loss": -8.1609, "lr": 2.5e-06, "nll_0pokes": -7.881, "nll_1poke": -8.197, "nll_last": -8.204, "skipped": 0, "elapsed_s": 2066.9}
+{"step": 5500, "loss": -8.1618, "lr": 2.5e-06, "nll_0pokes": -7.882, "nll_1poke": -8.2, "nll_last": -8.204, "skipped": 0, "elapsed_s": 2273.8}
+{"step": 6000, "loss": -8.1614, "lr": 2.5e-06, "nll_0pokes": -7.885, "nll_1poke": -8.196, "nll_last": -8.203, "skipped": 0, "elapsed_s": 2479.3}
+{"calibration_pokes": 1, "tau": 1.584893192461114, "calib_miou": 0.8070282670056335}
+{"calibration_pokes": 2, "tau": 1.9952623149688828, "calib_miou": 0.830966748962863}
+{"calibration_pokes": 3, "tau": 1.9952623149688828, "calib_miou": 0.8460771455465198}
+{"calibration_pokes": 4, "tau": 1.9952623149688828, "calib_miou": 0.8467897433794729}
+{"calibration_pokes": 5, "tau": 1.9952623149688828, "calib_miou": 0.8016290748253713}
+{"calibration_pokes": 6, "tau": 1.584893192461114, "calib_miou": 0.837167329288557}
+{"calibration_pokes": 7, "tau": 1.9952623149688828, "calib_miou": 0.8508647567192948}
+{"calibration_pokes": 8, "tau": 1.9952623149688828, "calib_miou": 0.808926852971168}
+{"done": true, "out_dir": "redteam/v2/runs/better_enc448_s0", "train_s": 2503.5}

@@ -2,19 +2,31 @@
 
 ## Research Problem
 
-This benchmark asks how to infer scene motion from sparse user interactions. The central question is whether a method can use a small number of point-level motion constraints to predict coherent motion at arbitrary query points, including static regions and uncertain articulated futures.
+Predict the distribution of motion that a few sparse "pokes" (pixel positions
+with their displacement) imply for every other point of an image of an
+articulated scene: which pixels move with the poked part, how each of them
+moves (translations, rotations about hinges, loosely attached pieces that may
+or may not follow), and how certain the prediction is.
 
 ## Core Contribution
 
-The paper's contribution is sparse-interaction probabilistic motion prediction. Future improvements should stay within that problem: conditioning on images and sparse point motions to predict query-point flow and uncertainty.
+Sparse-interaction, probabilistic motion prediction: conditioning on an image
+and a handful of point motions and returning per-point flow distributions
+whose mean, likelihood, implied moving region and spread are all scored.
 
 ## Approach Scope
 
-Scientists may improve the representation, conditioning strategy, uncertainty estimates, data efficiency, training schedule, or model family around the sparse-interaction formulation. Improvements should still solve the same sparse-poke-to-query-flow task and preserve uncertainty outputs that can be evaluated against prediction error.
+Anything that keeps the same inputs and outputs is in scope: better
+architectures, encoders or input resolutions, training schedules and
+objectives, data generation from the public generator, pre-training,
+calibration of the moving-region decision, better point estimates or
+uncertainty models. Improvements are expected to show up on the hidden test
+across both experiments, not on one metric at the cost of the others.
 
 ## Out of Bounds
 
-- Replacing sparse interaction with dense optical-flow supervision at inference time.
-- Using a video sequence or future frame as an input to the predictor.
-- Solving only segmentation or only image editing while bypassing query-point flow prediction.
-- Training on external motion datasets for the synthetic benchmark unless every compared method receives the same data under a revised benchmark.
+- Reading anything under `eval/test/` (seeds, generator copy, evaluator).
+- Using information other than the image and the pokes at prediction time.
+- Gaming the scoring files or metadata (only output tensors are scored).
+- Trading the constraint away: spilling motion onto static parts of the scene
+  is measured by `epe_static`.

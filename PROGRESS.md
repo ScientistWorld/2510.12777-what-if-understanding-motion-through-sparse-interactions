@@ -1,5 +1,17 @@
 # Progress
 
+## Final hardening iteration (2026-12-10)
+
+- The previous gym was gameable (REDTEAM.md): public test seeds, self-reported metadata, in-place score files, zero-flow-friendly EPE, a trivially solvable generator. Everything listed there is fixed or no longer expressible; see `HARDENING.md` for before/after scores.
+- New data: `data/scenes.py` (procedural articulated scenes), `data/make_pool.py` (100k-scene training pool under `data/downloads/pool/`).
+- New evaluation: `eval/train/evaluate.py` (visible split, public seeds) and `eval/test/evaluate.py` (hidden test: private generator copy and seeds, runs each `outputs/<name>/predict.sh`, builds answers after it returns, rewrites `scoring/scores_test.json` from scratch). No shared code; neither imports `method/`.
+- New baselines: `baseline/simple_baselines.py` (`zero_flow`, `poke_radius`).
+- Method: `method/fpt_reproduction/` fine-tunes the released FPT-Base (`ReleasedFPT`, offline DINOv2-R construction) with the nested query-causal NLL and the paper's halving schedule; KL moving-part segmentation with calibrated thresholds; resumable training. A small from-scratch FPT (`--arch tiny`) did not beat the nearest-poke baseline in 24k steps and is kept as a weaker variant.
+- Infrastructure lessons: container `/tmp` is a small tmpfs (evaluators now use the workspace `tmp/`); gpu-test jobs get preempted by SLURM drains (training now checkpoints every 1000 steps and scripts skip finished runs).
+- Verification: `redteam/v2/run_audit.sh` (variants, shortcuts, planted score file, rank table). `python validate.py` passes.
+
+## Earlier iterations (historical; refer to the replaced gym)
+
 ## What Works
 
 - Continuation audit: implementation and evaluation are structurally sound after the upstream-FPT rewrite. The active method imports the official `FlowPokeTransformer` and preserves the paper's sparse poke/query token path, RoPE transformer, adaptive conditioning, and full-covariance GMM likelihood. The evaluator is method-independent and regenerates labels from the fixed procedural benchmark seed.

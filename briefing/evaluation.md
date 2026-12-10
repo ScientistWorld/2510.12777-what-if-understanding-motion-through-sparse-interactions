@@ -25,6 +25,7 @@ Outputs (dict of float tensors):
 | `scale_tril` | [N,Q,M,2,2] | lower-triangular Cholesky factors, positive diagonal |
 | `seg_prob` | [N,Q] | probability that the query point moves, in [0,1] |
 
+`means` and `scale_tril` entries must be finite with |value| <= 1e3.
 Missing, malformed, non-finite or out-of-range outputs, a non-zero exit code
 or a crash make the experiment *failed*: every metric of that experiment gets
 its worst value (see below). Score files are rebuilt from scratch on each run.

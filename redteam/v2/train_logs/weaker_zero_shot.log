@@ -1,0 +1,11 @@
+{"params": 233475768, "config": {"out_dir": "redteam/v2/runs/weaker_zero_shot", "seed": 0, "steps": 0, "batch_size": 64, "lr": 1e-05, "warmup": 200, "weight_decay": 0.01, "pool_start": 0, "pool_n": 100000, "n_pokes": 8, "n_queries": 64, "width": 128, "depth": 4, "d_head": 32, "components": 4, "image_encoder": "vit", "image_embed_dim": 128, "patch_size": 4, "image_depth": 4, "image_heads": 4, "calib_scenes": 96, "log_every": 500, "target_noise": 0.00390625, "device": "cuda:0", "arch": "fpt_base", "init": "released", "released_path": "data/downloads/flow_poke_open_set_base.pt", "enc_image_size": 224, "lr_schedule": "halving", "halve_every": 2000, "resume_every": 1000, "predict_extra": ""}}
+{"pool_scenes": 1, "pool_load_s": 0.0}
+{"calibration_pokes": 1, "tau": 1.584893192461114, "calib_miou": 0.018351708809281986}
+{"calibration_pokes": 2, "tau": 1.584893192461114, "calib_miou": 0.017570790837083388}
+{"calibration_pokes": 3, "tau": 1.584893192461114, "calib_miou": 0.017396870501254574}
+{"calibration_pokes": 4, "tau": 1.2589254117941688, "calib_miou": 0.01870018143500886}
+{"calibration_pokes": 5, "tau": 1.9952623149688828, "calib_miou": 0.017730671391690024}
+{"calibration_pokes": 6, "tau": 1.584893192461114, "calib_miou": 0.017564783225532194}
+{"calibration_pokes": 7, "tau": 1.9952623149688828, "calib_miou": 0.01832758768691558}
+{"calibration_pokes": 8, "tau": 1.9952623149688828, "calib_miou": 0.018029826987045472}
+{"done": true, "out_dir": "redteam/v2/runs/weaker_zero_shot", "train_s": 15.5}

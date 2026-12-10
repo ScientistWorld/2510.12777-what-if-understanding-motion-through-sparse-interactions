@@ -4,6 +4,12 @@
 
 ## Progress Log
 
+### [2026-12-10] - core_claim_plus (final hardening iteration)
+- Rebuilt the benchmark: rich procedural articulated generator (`data/scenes.py`), hidden-input test with secret seeds (`eval/test/`), output-tensor-only scoring with worst-value failures, class-balanced metrics, two experiments (single poke, five pokes).
+- Reference is now the paper's released FPT-Base fine-tuned on the training generator with the paper's articulated-object protocol (scaled): hidden-test EPE 0.0073 / PCK 0.75 / mIoU 0.73 / NLL −8.05 / uncertainty ρ 0.78 (single poke), clearly above `poke_radius` (EPE 0.0167, mIoU 0.34) and `zero_flow`.
+- Audit (`HARDENING.md`, `redteam/v2/`): paper-resolution variant +0.85 ± 0.03 vs reference seeds −0.10 ± 0.07; all weaker variants, baselines and shortcuts below the reference.
+- Milestone stays `core_claim_plus`: the paper's algorithm and released model reproduce the core claim and the segmentation / calibration claims on a scaled procedural substitute, not on DAM / TalkingHead.
+
 ### [2026-06-23 03:44] - none
 - Audited the prior compact reproduction and found it was too loose for a defensible milestone above `none`.
 - Rewired the active method to instantiate the upstream Flow Poke Transformer implementation at small scale, with the paper's sparse tokens, RoPE attention, adaptive conditioning, query-causal inference, and full-covariance GMM head.

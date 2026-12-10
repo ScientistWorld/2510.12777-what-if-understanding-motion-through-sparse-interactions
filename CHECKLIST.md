@@ -7,7 +7,7 @@
 - [x] `briefing/overview.md`
 
 ## Scoring
-- [x] `scoring/reference.json` — paper's reported numbers plus synthetic core benchmark target
+- [x] `scoring/reference.json` — paper's reported numbers (under `_paper_reported`) plus the gym's two experiments with hidden-test reference/baseline scores
 - [x] Workspace validated via `python validate.py`
 - [x] `scoring/scores.json` — reproduced numbers
 - [x] `scoring/EXPERIMENTS.md`
@@ -30,8 +30,8 @@
 - [x] `environment/container.def` + `environment/setup.sh`
 
 ## Data
-- [x] Synthetic benchmark implemented in `data/`
-- [x] Released model checkpoint downloaded and excluded from git
+- [x] Procedural articulated benchmark in `data/scenes.py` (training pool: `data/make_pool.py`); hidden-test generator copy in `eval/test/`
+- [x] Released model checkpoint downloaded (`scripts/download.sh`), excluded from git, used as the reference's starting point
 
 ## Milestones
 - [x] `method_runs`
@@ -41,3 +41,7 @@
 - [ ] `majority`
 - [ ] `near_complete`
 - [ ] `full`
+
+## Hardening
+- [x] `HARDENING.md` (audit: variants, shortcuts, headroom, limitations)
+- [x] `scripts/evaluate_test.sh` runs with no arguments and scores every submission
