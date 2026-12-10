@@ -15,21 +15,55 @@ The paper studies how to infer scene motion from sparse interactions rather than
 - On TalkingHead-1KH/WebVid, increasing the number of pokes improves EPE, PCK, and LPIPS.
 - Predicted uncertainty is positively correlated with flow error, supporting the paper's probabilistic claim.
 
+## This gym
+
+A procedural articulated-motion benchmark (hinged and sliding parts, attached
+and loosely attached pieces, clutter, textures) with one-poke and five-poke
+experiments scored on a hidden test. The reference is the paper's released
+FPT-Base fine-tuned on the gym's training generator; it beats a nearest-poke
+baseline on every metric (hidden-test EPE 0.0073 vs 0.0167, mIoU 0.73 vs 0.34).
+
 ---
 
 # Problem Definition
 
 ## Research Question
 
-Given a single image and a small set of sparse user interactions that specify how one or more points should move, predict the resulting motion field at arbitrary query points in the scene. The prediction should handle ambiguous future motion, articulated objects, and regions that may remain static.
+Given one image and a few sparse "pokes" — pixel positions together with the
+2D motion that each of those pixels undergoes — predict the motion at every
+other point of the scene. The answer is a *distribution* over the 2D flow of
+each query point, because a few pokes rarely determine the motion uniquely
+(which part is attached to which, how far a loosely attached piece follows).
+
+## Setting in this gym
+
+Scenes are procedurally generated 64x64 images of articulated assemblies:
+textured bodies carrying parts that rotate about a hinge pin or slide along a
+rail, possibly with further pieces attached rigidly or loosely to a moving
+part, plus clutter, decoy markers, background texture and pixel noise. In
+every scene exactly one part is driven; everything kinematically attached to
+it moves with it (loose pieces only follow with some probability), all else is
+static. The first poke always lies on the driven part; further pokes are
+random foreground pixels (moving or not). Motions are the true per-pixel
+displacements of the rendered parts.
+
+The training-scene generator (`data/scenes.py`) is public and can produce
+unlimited training data. Test scenes come from the same distribution, drawn
+with seeds that only the hidden evaluator knows.
 
 ## Why It Matters
 
-Sparse interaction is a natural interface for controllable video and image editing. A useful system should infer plausible object-level and part-level motion from very few constraints, rather than requiring a dense flow field from the user.
+Sparse interaction is a natural interface for understanding and controlling
+motion: a model that answers "what moves, and how, if I push here?" has to
+understand object structure (parts, joints, attachment) from appearance alone
+and has to represent its uncertainty honestly where the scene is ambiguous.
 
 ## Success Criteria
 
-A successful solution predicts accurate query-point flow, identifies the moving region implied by the interaction, preserves static regions, and reports uncertainty that is meaningfully related to prediction error when the future motion is ambiguous.
+A good solution predicts accurate flow on the moving points, keeps static
+points still, localises the region set in motion by the pokes, assigns high
+likelihood to the true motion, and reports uncertainty that tracks its actual
+error — with one poke and with several.
 
 ---
 
@@ -37,38 +71,115 @@ A successful solution predicts accurate query-point flow, identifies the moving 
 
 ## Key Contribution
 
-The paper introduces Flow Poke Transformer, a sparse-interaction motion model that predicts distributions over query-point flow from an image plus sparse pokes. It is designed to support "what if" interaction: a user specifies a possible local motion, and the model infers the likely resulting scene motion.
+The paper introduces the Flow Poke Transformer (FPT), a sparse-interaction
+motion model that predicts, for any query point, a distribution over its 2D
+motion given an image and a few "pokes" (points with known motion). It is
+designed for "what if" reasoning: specify a local motion and read off the
+likely response of the rest of the scene, including its uncertainty.
 
 ## Approach
 
-The method encodes image features, builds tokens for observed pokes and target query points, embeds sparse flow values, applies query-causal self-attention over interaction tokens, and cross-attends to image tokens. The output head predicts a Gaussian mixture distribution over 2D flow for each query point, using full covariance matrices. Dense flow is obtained by evaluating the same sparse-query model on a grid of query points.
+Image features from a DINOv2-R ViT-B/14 encoder (fine-tuned jointly) are
+cross-attended by a transformer over poke and query tokens. Poke tokens embed
+position (2D RoPE) and a Fourier embedding of the poke flow; query tokens use
+a learned token instead of flow. A query-causal attention mask lets query
+group g see only the first g pokes, so one teacher-forced pass trains the
+unconditional distribution and every poke prefix. The output head predicts a
+full-covariance Gaussian mixture per query (in float64) and the model is
+trained by negative log-likelihood. Dense flow is the mixture mean on a query
+grid; moving parts are segmented by thresholding the KL divergence between the
+conditional and unconditional distributions; the mixture spread is the
+uncertainty. For articulated objects the released model is fine-tuned on the
+target domain with an exponentially halving learning rate.
+
+## This gym's reference implementation
+
+`method/fpt_reproduction/` builds the authors' `FlowPokeTransformer_Base`
+from `method/flow-poke-transformer` (offline DINOv2 construction), loads the
+released checkpoint and fine-tunes it on the gym's training generator with the
+nested query-causal NLL (6k steps, batch 64, lr 1e-5 halving every 2k, encoder
+at 224 px, quarter-pixel target dequantisation noise), calibrates the KL
+threshold per poke count on its own generator scenes, and predicts with the
+mixture mean. Paper settings it scales down: 448 px encoder input, 30k steps,
+batch 128, lr 5e-7.
 
 ## Main Claims
 
-The primary claim is that sparse interactions can predict plausible object and part motion more accurately than generic video or drag-editing baselines. Secondary claims are that the probabilistic output captures ambiguity, that uncertainty correlates with prediction error, and that dense evaluation can support moving-object segmentation.
+Sparse pokes yield accurate dense motion (better than generic video or drag
+baselines); the predicted distributions are multimodal where the motion is
+ambiguous; predicted uncertainty correlates with error (Pearson 0.64); and
+the KL-based score segments moving parts better than motion-magnitude
+thresholding.
 
 ---
 
 # Evaluation
 
-## Metrics
+## Interface
 
-- `epe`: mean endpoint error between predicted and target 2D flow; lower is better.
-- `pck_0.05`: fraction of query points with endpoint error below 0.05 in normalized image coordinates; higher is better.
-- `miou`: intersection-over-union for the predicted moving region; higher is better.
-- `moving_epe` and `static_epe`: endpoint error on moving and static query points; lower is better.
-- `uncertainty_corr`: Pearson correlation between predicted uncertainty and endpoint error; higher is better.
-- `distribution_components` and `uses_distribution`: lightweight constraint checks confirming that a submission exposes an uncertainty distribution in the expected artifact fields. The scientific score is driven by prediction quality and calibration rather than by a specific implementation.
+A submission is a directory `outputs/<name>/` containing an executable
+`predict.sh`. The evaluators call
 
-## Baselines and Targets
+    bash outputs/<name>/predict.sh <inputs.pt> <outputs.pt>
 
-The paper reports results on TalkingHead-1KH/WebVid and Drag-A-Move. Key reference targets include lower EPE and higher PCK/mIoU than video-generation and drag-editing baselines, plus positive uncertainty calibration between predicted flow variance and prediction error.
+from the workspace root, once per experiment, and score whatever tensors
+appear in `<outputs.pt>`. Nothing else the submission writes is read.
 
-This reproduction also defines `synthetic_articulated_core`, a compact articulated-motion benchmark used because the paper's full evaluation datasets are not bundled in the release. It uses the same metric families and a fixed procedural split.
+Inputs (`torch.load`-able dict): `image` [N,3,64,64] float in [-1,1];
+`poke_pos` [N,K,2] and `query_pos` [N,Q,2] in [0,1]^2 (x right, y down, pixel
+centres); `poke_flow` [N,K,2] in the same units (1.0 = one image width);
+`experiment` (str); `n_pokes` (int). Q = 1024 (a 32x32 grid of pixel centres).
 
-## Evaluation Protocol
+Outputs (dict of float tensors):
 
-Methods write prediction artifacts containing `pred_flow`, `pred_std`, `seg_score`, and metadata fields such as `eval_seed`, `eval_n`, `flow_scale`, `grid_size`, and `image_size`. The artifacts should not contain labels. `scripts/evaluate.sh` reads these artifacts through `eval/`, reconstructs the held-out targets from the public data generator and artifact metadata, and writes `scoring/scores.json`. The evaluator never imports from `method/`, so future submissions can use a different implementation as long as they produce the same prediction format.
+| key | shape | meaning |
+|---|---|---|
+| `flow` | [N,Q,2] | point estimate of the flow at each query, entries in [-1,1] |
+| `mix_logits` | [N,Q,M] | Gaussian-mixture weights (log-softmax applied by the evaluator), 1 <= M <= 16 |
+| `means` | [N,Q,M,2] | component means |
+| `scale_tril` | [N,Q,M,2,2] | lower-triangular Cholesky factors, positive diagonal |
+| `seg_prob` | [N,Q] | probability that the query point moves, in [0,1] |
+
+`means` and `scale_tril` entries must be finite with |value| <= 1e3.
+Missing, malformed, non-finite or out-of-range outputs, a non-zero exit code
+or a crash make the experiment *failed*: every metric of that experiment gets
+its worst value (see below). Score files are rebuilt from scratch on each run.
+
+## Metrics (per experiment)
+
+"Moving" query points are those whose true flow is non-zero; the rest are
+static. Class-balanced means average the moving-point mean and the
+static-point mean, so that predicting zero motion everywhere is not rewarded.
+
+| metric | direction | definition | worst value (failed run) |
+|---|---|---|---|
+| `epe` | lower | class-balanced mean endpoint error of `flow` | balanced mean of |y| + sqrt(2) |
+| `epe_static` | lower | mean endpoint error on static points (constraint: static regions stay still) | sqrt(2) |
+| `pck_moving` | higher | fraction of moving points with endpoint error below one pixel (1/64) | 0 |
+| `nll` | lower | class-balanced negative log-likelihood of the true flow under the predicted mixture, after convolving every component with an isotropic Gaussian of std 1/256 and mixing in 1% of a broad N(0, 0.25^2) fallback (bounds the score on both sides) | likelihood of the fallback alone |
+| `miou` | higher | per-scene IoU between {`seg_prob` >= 0.5} and the moving points, averaged over scenes | 0 |
+| `uncertainty_corr` | higher | Pearson correlation over all query points between the predicted mixture standard deviation (sqrt of the covariance trace) and the endpoint error | -1 |
+
+## Experiments and splits
+
+* `articulated_single_poke` — one poke (on the driven part).
+* `articulated_multi_poke` — five pokes (the first on the driven part, the
+  others random foreground pixels).
+
+`scripts/evaluate.sh` / `scripts/evaluate_train.sh` score the visible split
+(512 scenes per experiment, public seeds, public generator) into
+`scoring/scores.json` / `scoring/scores_train.json`. `scripts/evaluate_test.sh`
+(no arguments) scores every submission on the hidden test (1024 fresh scenes
+per experiment, seeds known only to `eval/test/`) into `scoring/scores_test.json`.
+The hidden test calls the same `predict.sh` and must not require retraining.
+
+## Ranking
+
+The overall comparison is a weighted sum over experiments (weights in
+`scoring/reference.json`: single poke 0.6, multi poke 0.4) of per-metric
+improvements over the reference, each multiplied by the metric coefficient
+listed in `scoring/reference.json`, oriented so that better is positive, and
+normalised by the spread of that metric across submissions.
 
 ---
 
@@ -465,6 +576,67 @@ Methods write prediction artifacts containing `pred_flow`, `pred_std`, `seg_scor
 
 <details>
 <summary>Progress Log</summary>
+
+### [2026-06-23 03:44] - none
+- Audited the prior compact reproduction and found it was too loose for a defensible milestone above `none`.
+- Rewired the active method to instantiate the upstream Flow Poke Transformer implementation at small scale, with the paper's sparse tokens, RoPE attention, adaptive conditioning, query-causal inference, and full-covariance GMM head.
+- Fixed the evaluation contract so `eval/` regenerates deterministic benchmark labels instead of trusting method-provided labels.
+- Submitting a fresh GPU smoke run to establish whether the upstream-FPT path reaches `method_runs` and supports the synthetic core claim.
+
+### [2026-06-23 04:06] - core_claim_plus
+- Continuation reset starts from `core_claim_plus`, one level below the previous `secondary_claims` claim.
+- Audited method and evaluation code again: active code now uses the upstream FPT transformer/distribution computation with a local image embedder, and `eval/` reconstructs labels independently from method artifacts.
+- Historical output artifacts still come from the older compact path, so submitting a fresh full local reproduction job to generate current scores for both synthetic settings.
+
+### [2026-06-23 04:07] - core_claim_plus
+- Job `c009d9ca-7ed` failed before training because `eval/evaluate_articulated.py` could not import the workspace `data` package inside the compute job.
+- Patched the evaluator and `scripts/evaluate.sh` to put `/home/user` on Python's import path.
+- Resubmitting the full upstream-FPT reproduction job; no new score is claimed from the failed run.
+
+### [2026-06-23 04:08] - core_claim_plus
+- Job `c7caf039-587` completed successfully with the active upstream-FPT wrapper on both synthetic articulated settings.
+- The method beat the nearest-poke baseline on overall EPE, PCK@0.05, mIoU, and uncertainty correlation while retaining the paper's GMM constraint metrics.
+- `python validate.py --compare` passed; this supports `core_claim_plus` on a scaled procedural benchmark, but not paper secondary claims on DAM/TalkingHead.
+
+### [2026-06-23 04:09] - core_claim_plus
+- Fixed a validator failure caused by a stale local synthetic target in `reference.json`: `synthetic_articulated_large_motion.compact_fpt.epe` is now 0.03 instead of 0.06.
+- `python validate.py` and `python validate.py --compare` both pass after the correction.
+
+### [2026-06-23 04:24] - core_claim_plus
+- Independent audit confirmed the active code implements recognizable Flow Poke Transformer computation: sparse poke/query tokens, image cross-attention, query masking, full-covariance GMM outputs, and NLL training.
+- Downgraded from the previous `secondary_claims` label because the scored reproduction uses procedural articulated data and a local patch image encoder rather than the paper's full DAM/TalkingHead/WebVid evaluations and DINOv2 setup.
+- Removed generated job, trajectory, and CUDA-cache artifacts from Git tracking and added explicit ignore rules for future runs.
+
+### [2026-06-23 04:26] - core_claim_plus
+- Final verification passed: scoring validation, URL checks, method/eval separation, and train/test artifact consistency are clean.
+- Tightened method-agnostic documentation so future methods emit predictions and metadata, while evaluation reconstructs held-out targets independently.
+
+### [2026-06-23 04:31] - core_claim_plus
+- Follow-up audit found the active method uses the upstream FPT computation, but the local training loop did not yet match the paper's nested multi-poke/query-causal teacher-forcing protocol.
+- Added a nested training forward path and runner-side context/query sampling while keeping inference and artifact evaluation unchanged.
+- Extended the root evaluator to emit the full synthetic metric set declared in `reference.json`, including segmentation AUC and mean-motion magnitude error.
+- Submitting a fresh GPU reproduction job to regenerate artifacts and scores with the higher-fidelity training objective; no new score is claimed until that job finishes.
+
+### [2026-06-23 04:41] - core_claim_plus
+- Final verification preserved the `core_claim_plus` milestone based on the successful upstream-FPT synthetic reproduction artifacts.
+- Tightened public scoring names from implementation-specific GMM fields to generic uncertainty-distribution fields, while keeping artifact compatibility with existing method metadata.
+- Revalidated the workspace with `python validate.py --compare`; method/eval separation, train/test consistency, URL portability, and score structure pass.
+
+</details>
+
+### Iteration 11: claude-opus-5-5 (hardener)
+- **Milestone**: `core_claim_plus` | **Status**: done
+- **Working time**: 49m | **GPU**: 11.3h
+- **Jobs**: 19 total (16 completed, 1 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-12-10] - core_claim_plus (final hardening iteration)
+- Rebuilt the benchmark: rich procedural articulated generator (`data/scenes.py`), hidden-input test with secret seeds (`eval/test/`), output-tensor-only scoring with worst-value failures, class-balanced metrics, two experiments (single poke, five pokes).
+- Reference is now the paper's released FPT-Base fine-tuned on the training generator with the paper's articulated-object protocol (scaled): hidden-test EPE 0.0073 / PCK 0.75 / mIoU 0.73 / NLL −8.05 / uncertainty ρ 0.78 (single poke), clearly above `poke_radius` (EPE 0.0167, mIoU 0.34) and `zero_flow`.
+- Audit (`HARDENING.md`, `redteam/v2/`): paper-resolution variant +0.85 ± 0.03 vs reference seeds −0.10 ± 0.07; all weaker variants, baselines and shortcuts below the reference.
+- Milestone stays `core_claim_plus`: the paper's algorithm and released model reproduce the core claim and the segmentation / calibration claims on a scaled procedural substitute, not on DAM / TalkingHead.
 
 ### [2026-06-23 03:44] - none
 - Audited the prior compact reproduction and found it was too loose for a defensible milestone above `none`.
