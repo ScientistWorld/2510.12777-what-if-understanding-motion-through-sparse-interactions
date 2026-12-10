@@ -5,4 +5,4 @@ action: submit
 gpus: 2
 test: false
 milestone: core_claim_plus
-notes: "Probe 2, resubmitted on the regular partition (gpu-test run was preempted by a SLURM drain at step ~4250 and restarted from zero). train.py now saves a resumable state every 1000 steps. Released FPT-Base fine-tuned 6k steps (halving schedule) at lr 1e-5 and 5e-5, plus zero-shot; scored on the visible split against baselines, rule_region, kNN and the small from-scratch model."
+notes: "Full audit. Probe 2: released FPT-Base fine-tuned (lr 1e-5, 6k steps, paper's halving schedule) beats all baselines/shortcuts on the visible split (single-poke EPE 0.0070 vs poke_radius 0.0154, PCK 0.76 vs 0.54, mIoU 0.74 vs 0.43 best rule). Now: reference seeds 1-2, better variants (encoder 448 px x2 seeds, 3x longer fine-tune), weaker variants (600 steps, zero-shot, tiny from-scratch, no-poke ablation), all shortcuts; hidden test + visible split; planted-score check; rank table. Resumable."

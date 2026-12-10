@@ -13,6 +13,7 @@ usage: python redteam/v2/rank.py <scores_test_all.json> [<scores_train_all.json>
 from __future__ import annotations
 
 import json
+import re
 import math
 from pathlib import Path
 import sys
@@ -90,7 +91,7 @@ def main():
         lines[-1] += " | ".join(cells) + f" | {','.join(failed) or '-'} |"
     groups = {}
     for n in rows:
-        key = "reference_seeds" if n == REF_NAME or n.startswith("ref_seed") else n.rsplit("_s", 1)[0] if n.startswith(("better_", "weaker_")) else None
+        key = "reference_seeds" if n == REF_NAME or n.startswith("ref_seed") else re.sub(r"_s\d+$", "", n) if n.startswith(("better_", "weaker_")) else None
         if key:
             groups.setdefault(key, []).append(rows[n]["rank"])
     lines += ["", "## Seed groups", "", "| group | n | mean rank | std |", "|---|---|---|---|"]

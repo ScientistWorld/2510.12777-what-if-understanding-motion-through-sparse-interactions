@@ -1,6 +1,16 @@
-"""Train the scaled Flow Poke Transformer on procedural articulated scenes.
+"""Train / fine-tune the Flow Poke Transformer on procedural articulated scenes.
 
-Follows the paper's training procedure (Sec. 3.2, 4.1, App. A) at reduced scale:
+Reference recipe (the defaults) = the paper's protocol for articulated objects
+(Sec. 4.3, "fine-tuned" rows of Tab. 2): start from the released FPT-Base
+checkpoint (DINOv2-R ViT-B/14 encoder + 12-layer, width-768 poke transformer,
+220M parameters) and fine-tune it on the target domain with the paper's
+exponentially halving learning rate. Scaled to the budget: 6k steps at batch
+64 with the lr halving every 2k steps (paper: 30k steps, batch 128, halving
+every 10k), lr 1e-5 (paper: 5e-7 for DAM, whose real images are much closer to
+the pre-training data than these synthetic scenes; 5e-7 adapted visibly slower
+in a probe), encoder input 224 px (paper: 448).
+
+The training objective is the paper's (Sec. 3.2, 4.1, App. A):
 
 * nested pokes with query-causal attention: per image a sequence of N_p pokes
   and N_q query points for every poke prefix 0..N_p-1 (prefix 0 is the
@@ -11,9 +21,12 @@ Follows the paper's training procedure (Sec. 3.2, 4.1, App. A) at reduced scale:
   static pixels, which makes the Gaussian likelihood degenerate (a spike at
   zero can sharpen without bound and swamps the gradient). We therefore add
   quarter-pixel Gaussian dequantisation noise to the targets;
-* AdamW with betas (0.9, 0.99), linear warm-up then cosine decay to 1e-8 (the
-  paper's second model), gradient clipping at 1.0 and weight decay 0.01 (the
-  upstream trainer defaults), bfloat16 autocast.
+* AdamW with betas (0.9, 0.99), gradient clipping at 1.0 and weight decay 0.01
+  (upstream trainer defaults), bfloat16 autocast.
+
+``--arch tiny --init scratch --lr-schedule cosine`` trains a scaled-down FPT
+from scratch instead (linear warm-up + cosine decay, the paper's second
+model's schedule); it is kept as a weaker variant.
 
 Poke order mirrors the benchmark protocol: the first poke lies on the driven
 part (the paper's face protocol also puts the largest-motion poke first), the
@@ -23,7 +36,9 @@ the realised flow, so the learned conditionals are unbiased.
 
 After training, the KL threshold used for moving-part segmentation (Sec. 4.4)
 is calibrated per poke count on fresh generator scenes with the method's own
-seeds, and ``predict.sh`` is written next to the checkpoint.
+seeds, and ``predict.sh`` is written next to the checkpoint. Training state is
+saved every ``--resume-every`` steps so a preempted job continues where it
+stopped.
 """
 
 from __future__ import annotations
@@ -134,15 +149,15 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out-dir", required=True)
     ap.add_argument("--seed", type=int, default=0)
-    ap.add_argument("--steps", type=int, default=20_000)
+    ap.add_argument("--steps", type=int, default=6_000)
     ap.add_argument("--batch-size", type=int, default=64)
-    ap.add_argument("--lr", type=float, default=3e-4)
-    ap.add_argument("--warmup", type=int, default=1_000)
+    ap.add_argument("--lr", type=float, default=1e-5)
+    ap.add_argument("--warmup", type=int, default=200)
     ap.add_argument("--weight-decay", type=float, default=0.01)
     ap.add_argument("--pool-start", type=int, default=0)
     ap.add_argument("--pool-n", type=int, default=100_000)
     ap.add_argument("--n-pokes", type=int, default=8)
-    ap.add_argument("--n-queries", type=int, default=32)
+    ap.add_argument("--n-queries", type=int, default=64)
     ap.add_argument("--width", type=int, default=128)
     ap.add_argument("--depth", type=int, default=4)
     ap.add_argument("--d-head", type=int, default=32)
@@ -152,20 +167,20 @@ def main() -> None:
     ap.add_argument("--patch-size", type=int, default=4)
     ap.add_argument("--image-depth", type=int, default=4)
     ap.add_argument("--image-heads", type=int, default=4)
-    ap.add_argument("--calib-scenes", type=int, default=192)
+    ap.add_argument("--calib-scenes", type=int, default=96)
     ap.add_argument("--log-every", type=int, default=500)
     ap.add_argument("--target-noise", type=float, default=1.0 / 256,
                     help="std of Gaussian dequantisation noise added to the flow targets (quarter pixel)")
     ap.add_argument("--device", default="cuda", help="e.g. cuda:1 to train on the second GPU")
-    ap.add_argument("--arch", default="tiny", choices=["tiny", "fpt_base"],
+    ap.add_argument("--arch", default="fpt_base", choices=["tiny", "fpt_base"],
                     help="tiny: scaled-down FPT trained from scratch; fpt_base: the paper's FPT-Base")
-    ap.add_argument("--init", default="scratch", choices=["scratch", "released"],
+    ap.add_argument("--init", default="released", choices=["scratch", "released"],
                     help="released: start from the paper's released FPT-Base checkpoint")
     ap.add_argument("--released-path", default="data/downloads/flow_poke_open_set_base.pt")
     ap.add_argument("--enc-image-size", type=int, default=224, help="encoder input resolution for fpt_base")
-    ap.add_argument("--lr-schedule", default="cosine", choices=["cosine", "halving"],
+    ap.add_argument("--lr-schedule", default="halving", choices=["cosine", "halving"],
                     help="halving: the paper's fine-tuning schedule (lr halves every --halve-every steps)")
-    ap.add_argument("--halve-every", type=int, default=10_000)
+    ap.add_argument("--halve-every", type=int, default=2_000)
     ap.add_argument("--resume-every", type=int, default=1000,
                     help="save a resumable training state every N steps (jobs can be preempted); 0 = off")
     ap.add_argument("--predict-extra", default="", help="extra flags baked into predict.sh")

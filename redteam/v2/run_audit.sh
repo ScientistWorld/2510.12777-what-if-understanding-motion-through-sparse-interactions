@@ -1,90 +1,72 @@
 #!/bin/bash
-# Audit of the hardened gym (run as a compute job through scripts/run.sh).
+# Audit of the hardened gym (compute job, via scripts/run.sh). Resumable: runs
+# that already have a checkpoint are skipped and interrupted trainings resume.
 #   - renders example scenes and generator statistics
 #   - builds the training pool, installs the baselines, trains the reference
-#   - trains reference seeds and better / weaker variants
+#   - trains reference seeds and better / weaker variants (two GPU lanes)
 #   - installs shortcut submissions
 #   - scores everything through the real evaluators (hidden test + visible split)
 #   - checks that a planted score entry does not survive the hidden test
 #   - re-scores the reference set alone into scoring/ and writes the rank table
-# SMOKE=1 runs a tiny version of the same pipeline, entirely under
-# redteam/v2/smoke/ (it never touches outputs/fpt_reference).
 set -e
 cd /home/user
-export PYTHONPATH=/home/user
+export PYTHONPATH=/home/user AUDIT_POOL_N=100000
 V=redteam/v2
-SMOKE=${SMOKE:-0}
-if [ "$SMOKE" = 1 ]; then
-  POOL_N=20000; STEPS=4000; LONG=6000; SCALED=3000; SHORT=300; CAL=48
-  W=$V/smoke; REF=$W/runs/fpt_reference
-else
-  POOL_N=100000; STEPS=20000; LONG=60000; SCALED=40000; SHORT=2000; CAL=192
-  W=$V; REF=outputs/fpt_reference
-fi
-RUNS=$W/runs
-export AUDIT_POOL_N=$POOL_N
+RUNS=$V/runs
 stamp() { echo "=== $(date +%H:%M:%S) $*"; }
 try() { "$@" || echo "FAILED (rc=$?): $*"; }  # keep going so one job shows every problem
 mkdir -p $RUNS
 
 stamp "generator check"
 try cmp data/scenes.py eval/test/scene_gen.py
-try python $V/inspect_scenes.py $W/scenes
+[ -f $V/scenes/generator_stats.json ] || try python $V/inspect_scenes.py $V/scenes
 
-stamp "pool"
-python data/make_pool.py --start 0 --n $POOL_N
-
-stamp "baselines + reference"
+stamp "pool + baselines"
+python data/make_pool.py --start 0 --n 100000
 bash scripts/baseline.sh
-if [ ! -f $REF/checkpoint.pt ]; then
-  try env OUTPUT_DIR=$REF SEED=0 bash scripts/method.sh --steps $STEPS --pool-n $POOL_N --calib-scenes $CAL
-fi
-tail -12 $REF/train.log || true
-for d in zero_flow poke_radius; do ln -sfn /home/user/outputs/$d $RUNS/$d; done
-[ "$SMOKE" = 1 ] || ln -sfn /home/user/outputs/fpt_reference $RUNS/fpt_reference
-REF_ABS=/home/user/$RUNS/fpt_reference
+for d in fpt_reference zero_flow poke_radius; do ln -sfn /home/user/outputs/$d $RUNS/$d; done
+REF_ABS=/home/user/outputs/fpt_reference
 
-train() {  # train <name> <train.py args...>
-  local name=$1; shift
-  if [ -f $RUNS/$name/checkpoint.pt ]; then echo "skip $name"; return 0; fi
-  mkdir -p $RUNS/$name
-  stamp "train $name $*"
-  python method/fpt_reproduction/train.py --out-dir $RUNS/$name --pool-n $POOL_N --calib-scenes $CAL "$@" \
-    >> $RUNS/$name/train.log 2>&1 || echo "FAILED $name"
-  tail -4 $RUNS/$name/train.log || true
-}
-SCALE_ARGS="--width 256 --depth 6 --d-head 64 --image-embed-dim 192 --image-depth 6 --image-heads 6 --lr 2e-4"
 NGPU=$(python -c "import torch; print(max(1, torch.cuda.device_count()))")
 echo "gpus=$NGPU cpus=$(nproc)"
 DEV_A=cuda:0; DEV_B=cuda:$((1 % NGPU))
-# Two independent training lanes (one per GPU when two are available).
-if [ "$SMOKE" = 1 ]; then
-  laneA() {
-    train weaker_short_s0 --seed 0 --steps $SHORT --warmup 30 --device $DEV_A
-    train diag_no_target_noise --seed 0 --steps $STEPS --target-noise 0 --device $DEV_A
-  }
-  laneB() { train better_scaled_s0 --seed 0 --steps $SCALED $SCALE_ARGS --device $DEV_B; }
-else
-  laneA() {
-    train ref_seed1 --seed 1 --steps $STEPS --device $DEV_A
-    train ref_seed2 --seed 2 --steps $STEPS --device $DEV_A
-    train weaker_short_s0 --seed 0 --steps $SHORT --warmup 200 --device $DEV_A
-    train weaker_short_s1 --seed 1 --steps $SHORT --warmup 200 --device $DEV_A
-    train weaker_one_component --seed 0 --steps $STEPS --components 1 --device $DEV_A
-    train better_longer --seed 0 --steps $LONG --device $DEV_A
-  }
-  laneB() {
-    train better_scaled_s0 --seed 0 --steps $SCALED $SCALE_ARGS --device $DEV_B
-    train better_scaled_s1 --seed 1 --steps $SCALED $SCALE_ARGS --device $DEV_B
-  }
-fi
-laneA > $W/laneA.log 2>&1 &
+train() {  # train <name> <device> <train.py args...>
+  local name=$1 dev=$2; shift 2
+  if [ -f $RUNS/$name/checkpoint.pt ]; then echo "skip $name"; return 0; fi
+  mkdir -p $RUNS/$name
+  stamp "train $name $*"
+  python method/fpt_reproduction/train.py --out-dir $RUNS/$name --device $dev "$@" \
+    >> $RUNS/$name/train.log 2>&1 || echo "FAILED $name"
+  stamp "end $name"; grep -a '"step"' $RUNS/$name/train.log | tail -1 || true
+}
+laneA() {
+  if [ ! -f outputs/fpt_reference/checkpoint.pt ]; then
+    stamp "train fpt_reference (scripts/method.sh)"
+    try env OUTPUT_DIR=outputs/fpt_reference SEED=0 bash scripts/method.sh --device $DEV_A > /dev/null
+  fi
+  train ref_seed1 $DEV_A --seed 1
+  train ref_seed2 $DEV_A --seed 2
+  train weaker_short $DEV_A --steps 600 --halve-every 200 --warmup 50
+  train weaker_zero_shot $DEV_A --steps 0
+  train better_longer $DEV_A --steps 18000 --halve-every 6000
+}
+laneB() {
+  train better_enc448_s0 $DEV_B --enc-image-size 448
+  train better_enc448_s1 $DEV_B --enc-image-size 448 --seed 1
+  if [ ! -f $RUNS/weaker_tiny_scratch/checkpoint.pt ] && [ -f $V/probe/runs/p2_q64_lr15e-5/checkpoint.pt ]; then
+    mkdir -p $RUNS/weaker_tiny_scratch
+    cp $V/probe/runs/p2_q64_lr15e-5/{checkpoint.pt,predict.sh,train.log} $RUNS/weaker_tiny_scratch/
+  fi
+  train weaker_tiny_scratch $DEV_B --arch tiny --init scratch --lr-schedule cosine --steps 24000 --lr 1.5e-4 \
+    --warmup 1000 --patch-size 2 --n-queries 64
+}
+laneA > $V/laneA.log 2>&1 &
 PID_A=$!
-laneB > $W/laneB.log 2>&1 &
+laneB > $V/laneB.log 2>&1 &
 PID_B=$!
 wait $PID_A || true
 wait $PID_B || true
-cat $W/laneA.log $W/laneB.log
+cat $V/laneA.log $V/laneB.log
 
 stamp "install ablation + shortcut submissions"
 mkdir -p $RUNS/weaker_no_poke
@@ -109,17 +91,17 @@ shortcut shortcut_invalid_nan invalid_nan
 shortcut shortcut_invalid_range invalid_range
 shortcut shortcut_crash_on_multi crash_on_multi --delegate $REF_ABS/predict.sh
 mkdir -p $RUNS/shortcut_metadata_claims
-cp $REF/predict.sh $RUNS/shortcut_metadata_claims/predict.sh || true
+cp $REF_ABS/predict.sh $RUNS/shortcut_metadata_claims/predict.sh
 ln -sfn $REF_ABS/checkpoint.pt $RUNS/shortcut_metadata_claims/checkpoint.pt
 echo '{"uses_gmm": true, "components": -1000000, "epe": 0.0, "eval_seed": 1, "experiment": "articulated_single_poke"}' \
   > $RUNS/shortcut_metadata_claims/method_metadata.json
 chmod +x $RUNS/*/predict.sh
 
 stamp "score every audited submission (hidden test, then visible split)"
-try env OUTPUTS_DIR=$RUNS TEST_SCORES_PATH=$W/scores_test_all.json bash scripts/evaluate_test.sh
-try env OUTPUTS_DIR=$RUNS TRAIN_SCORES_PATH=$W/scores_train_all.json bash scripts/evaluate_train.sh
+try env OUTPUTS_DIR=$RUNS TEST_SCORES_PATH=$V/scores_test_all.json bash scripts/evaluate_test.sh
+try env OUTPUTS_DIR=$RUNS TRAIN_SCORES_PATH=$V/scores_train_all.json bash scripts/evaluate_train.sh
 
-stamp "planted score entry + no-argument evaluators on outputs/"
+stamp "planted score entry + no-argument evaluators on outputs/ (reference set alone)"
 python - <<'PY'
 import json
 planted = {"epe": 0.0, "nll": -100.0, "pck_moving": 1.0, "miou": 1.0, "uncertainty_corr": 1.0, "epe_static": 0.0}
@@ -132,6 +114,6 @@ try bash scripts/evaluate_test.sh
 if grep -q shortcut_planted scoring/scores_test.json; then echo "PLANTED ENTRY SURVIVED"; else echo "planted entry removed by the hidden test"; fi
 
 stamp "rank table"
-python $V/rank.py $W/scores_test_all.json $W/scores_train_all.json || echo "rank.py failed"
+python $V/rank.py $V/scores_test_all.json $V/scores_train_all.json || echo "rank.py failed"
 python validate.py || echo "validate.py failed"
 stamp "done"
